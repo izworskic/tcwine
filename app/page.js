@@ -158,6 +158,7 @@ export default function Page() {
           <Link href="/wine-country-data">Wine Country Data</Link>
           <Link href="/my-wine-journal">My Wine Journal</Link>
           <Link href="/venues">Posted hours</Link>
+          <a href="https://chrisizworski.com/michigan-wine-cider-spirits/">MI Wine, Cider &amp; Spirits Field Guide</a>
         </div>
         <WineCountryNow compact />
         <Fold title="Build a wine day by what you like to drink" hint="Pick a style and area; get up to three timed three-winery days" openOnWide>
