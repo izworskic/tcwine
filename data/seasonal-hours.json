@@ -1,0 +1,1810 @@
+{
+  "checkedAt": "2026-11-30",
+  "method": "Hours are taken only from each winery's or cidery's own website and recorded with the page they came from. Third-party listings (tourism sites, map apps, trail pages, articles) are never used, because they often carry summer or prior-year hours. A venue whose own site lists no hours, or contradicts itself, is shown as call ahead. Posted hours with no stated season stop being trusted on their validThrough date until they are checked again.",
+  "venues": [
+    {
+      "id": "chateau-grand-traverse",
+      "status": "confirmed",
+      "source": "https://cgtwines.com/seasonal-hours-of-operation/",
+      "sourceLabel": "Chateau Grand Traverse seasonal hours",
+      "validThrough": "2027-11-30",
+      "schedules": [
+        {
+          "label": "Winter hours",
+          "from": "11-01",
+          "to": "04-30",
+          "days": {
+            "sun": [
+              "11:00",
+              "17:00"
+            ],
+            "mon": [
+              "11:00",
+              "17:00"
+            ],
+            "tue": [
+              "11:00",
+              "17:00"
+            ],
+            "wed": [
+              "11:00",
+              "17:00"
+            ],
+            "thu": [
+              "11:00",
+              "17:00"
+            ],
+            "fri": [
+              "11:00",
+              "18:00"
+            ],
+            "sat": [
+              "11:00",
+              "18:00"
+            ]
+          }
+        },
+        {
+          "label": "Spring hours",
+          "from": "05-01",
+          "to": "05-21",
+          "days": {
+            "sun": [
+              "11:00",
+              "18:00"
+            ],
+            "mon": [
+              "11:00",
+              "18:00"
+            ],
+            "tue": [
+              "11:00",
+              "18:00"
+            ],
+            "wed": [
+              "11:00",
+              "18:00"
+            ],
+            "thu": [
+              "11:00",
+              "20:00"
+            ],
+            "fri": [
+              "11:00",
+              "20:00"
+            ],
+            "sat": [
+              "11:00",
+              "20:00"
+            ]
+          }
+        },
+        {
+          "label": "Summer hours",
+          "from": "05-22",
+          "to": "08-31",
+          "days": {
+            "sun": [
+              "10:00",
+              "19:00"
+            ],
+            "mon": [
+              "10:00",
+              "19:00"
+            ],
+            "tue": [
+              "10:00",
+              "19:00"
+            ],
+            "wed": [
+              "10:00",
+              "19:00"
+            ],
+            "thu": [
+              "10:00",
+              "21:00"
+            ],
+            "fri": [
+              "10:00",
+              "21:00"
+            ],
+            "sat": [
+              "10:00",
+              "21:00"
+            ]
+          }
+        },
+        {
+          "label": "Fall hours",
+          "from": "09-01",
+          "to": "10-31",
+          "days": {
+            "sun": [
+              "11:00",
+              "18:00"
+            ],
+            "mon": [
+              "11:00",
+              "18:00"
+            ],
+            "tue": [
+              "11:00",
+              "18:00"
+            ],
+            "wed": [
+              "11:00",
+              "18:00"
+            ],
+            "thu": [
+              "11:00",
+              "18:00"
+            ],
+            "fri": [
+              "10:00",
+              "20:00"
+            ],
+            "sat": [
+              "10:00",
+              "20:00"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "chateau-chantal",
+      "status": "confirmed",
+      "source": "https://www.chateauchantal.com/visit-us/",
+      "sourceLabel": "Chateau Chantal visit page",
+      "validThrough": "2027-11-30",
+      "schedules": [
+        {
+          "label": "Winter hours",
+          "from": "11-08",
+          "to": "04-30",
+          "days": {
+            "sun": [
+              "11:00",
+              "17:00"
+            ],
+            "mon": [
+              "11:00",
+              "17:00"
+            ],
+            "tue": [
+              "11:00",
+              "17:00"
+            ],
+            "wed": [
+              "11:00",
+              "17:00"
+            ],
+            "thu": [
+              "11:00",
+              "17:00"
+            ],
+            "fri": [
+              "11:00",
+              "17:00"
+            ],
+            "sat": [
+              "11:00",
+              "17:00"
+            ]
+          }
+        },
+        {
+          "label": "Spring hours",
+          "from": "05-01",
+          "to": "05-21",
+          "days": {
+            "sun": [
+              "11:00",
+              "17:00"
+            ],
+            "mon": [
+              "11:00",
+              "17:00"
+            ],
+            "tue": [
+              "11:00",
+              "17:00"
+            ],
+            "wed": [
+              "11:00",
+              "17:00"
+            ],
+            "thu": [
+              "11:00",
+              "17:00"
+            ],
+            "fri": [
+              "11:00",
+              "18:00"
+            ],
+            "sat": [
+              "11:00",
+              "18:00"
+            ]
+          }
+        },
+        {
+          "label": "Fall hours",
+          "from": "09-08",
+          "to": "11-07",
+          "days": {
+            "sun": [
+              "11:00",
+              "17:00"
+            ],
+            "mon": [
+              "11:00",
+              "17:00"
+            ],
+            "tue": [
+              "11:00",
+              "17:00"
+            ],
+            "wed": [
+              "11:00",
+              "17:00"
+            ],
+            "thu": [
+              "11:00",
+              "17:00"
+            ],
+            "fri": [
+              "11:00",
+              "19:00"
+            ],
+            "sat": [
+              "11:00",
+              "19:00"
+            ]
+          }
+        }
+      ],
+      "closed": [
+        "new-years-day",
+        "easter",
+        "thanksgiving",
+        "christmas-eve",
+        "christmas"
+      ]
+    },
+    {
+      "id": "brys-estate",
+      "status": "confirmed",
+      "source": "https://brysestate.com/visit_tastingroom/",
+      "sourceLabel": "Brys Estate tasting room page",
+      "validThrough": "2026-12-31",
+      "schedules": [
+        {
+          "label": "November and December hours",
+          "from": "2026-11-01",
+          "to": "2026-12-31",
+          "days": {
+            "sun": [
+              "12:00",
+              "17:00"
+            ],
+            "mon": [
+              "12:00",
+              "17:00"
+            ],
+            "tue": [
+              "12:00",
+              "17:00"
+            ],
+            "wed": [
+              "12:00",
+              "17:00"
+            ],
+            "thu": [
+              "12:00",
+              "17:00"
+            ],
+            "fri": [
+              "11:00",
+              "18:00"
+            ],
+            "sat": [
+              "11:00",
+              "18:00"
+            ]
+          }
+        }
+      ],
+      "closed": [
+        "thanksgiving",
+        "christmas-eve",
+        "christmas"
+      ]
+    },
+    {
+      "id": "peninsula-cellars",
+      "status": "confirmed",
+      "source": "https://www.peninsulacellars.com/visit/",
+      "sourceLabel": "Peninsula Cellars visit page",
+      "validThrough": "2027-05-31",
+      "schedules": [
+        {
+          "label": "November to May hours",
+          "from": "11-01",
+          "to": "05-31",
+          "days": {
+            "sun": [
+              "10:00",
+              "17:00"
+            ],
+            "mon": [
+              "10:00",
+              "17:00"
+            ],
+            "tue": [
+              "10:00",
+              "17:00"
+            ],
+            "wed": [
+              "10:00",
+              "17:00"
+            ],
+            "thu": [
+              "10:00",
+              "17:00"
+            ],
+            "fri": [
+              "10:00",
+              "17:00"
+            ],
+            "sat": [
+              "10:00",
+              "17:00"
+            ]
+          }
+        }
+      ],
+      "closed": [
+        "thanksgiving",
+        "christmas",
+        "new-years-day",
+        "easter"
+      ],
+      "special": [
+        {
+          "on": "christmas-eve",
+          "hours": [
+            "10:00",
+            "15:00"
+          ]
+        },
+        {
+          "on": "new-years-eve",
+          "hours": [
+            "10:00",
+            "15:00"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "black-star-farms-old-mission",
+      "status": "confirmed",
+      "source": "https://blackstarfarms.com/tasting-rooms/",
+      "sourceLabel": "Black Star Farms tasting rooms page",
+      "validThrough": "2027-01-15",
+      "schedules": [
+        {
+          "label": "Posted hours",
+          "from": "2026-11-30",
+          "to": "2027-01-15",
+          "days": {
+            "sun": [
+              "11:00",
+              "17:30"
+            ],
+            "mon": [
+              "11:00",
+              "17:30"
+            ],
+            "tue": [
+              "11:00",
+              "17:30"
+            ],
+            "wed": [
+              "11:00",
+              "17:30"
+            ],
+            "thu": [
+              "11:00",
+              "17:30"
+            ],
+            "fri": [
+              "11:00",
+              "18:00"
+            ],
+            "sat": [
+              "11:00",
+              "18:00"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "black-star-farms-suttons-bay",
+      "status": "confirmed",
+      "source": "https://blackstarfarms.com/tasting-rooms/",
+      "sourceLabel": "Black Star Farms tasting rooms page",
+      "validThrough": "2027-01-15",
+      "schedules": [
+        {
+          "label": "Posted hours",
+          "from": "2026-11-30",
+          "to": "2027-01-15",
+          "days": {
+            "sun": [
+              "11:00",
+              "17:30"
+            ],
+            "mon": [
+              "11:00",
+              "17:30"
+            ],
+            "tue": [
+              "11:00",
+              "17:30"
+            ],
+            "wed": [
+              "11:00",
+              "17:30"
+            ],
+            "thu": [
+              "11:00",
+              "17:30"
+            ],
+            "fri": [
+              "11:00",
+              "18:00"
+            ],
+            "sat": [
+              "11:00",
+              "18:00"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mari-vineyards",
+      "status": "confirmed",
+      "source": "https://www.marivineyards.com/visit/",
+      "sourceLabel": "Mari Vineyards visit page",
+      "validThrough": "2027-01-15",
+      "schedules": [
+        {
+          "label": "Posted hours",
+          "from": "2026-11-30",
+          "to": "2027-01-15",
+          "days": {
+            "sun": [
+              "11:00",
+              "17:00"
+            ],
+            "mon": [
+              "11:00",
+              "17:00"
+            ],
+            "tue": [
+              "11:00",
+              "17:00"
+            ],
+            "wed": [
+              "11:00",
+              "17:00"
+            ],
+            "thu": [
+              "11:00",
+              "17:00"
+            ],
+            "fri": [
+              "11:00",
+              "19:00"
+            ],
+            "sat": [
+              "11:00",
+              "19:00"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bowers-harbor",
+      "status": "confirmed",
+      "source": "https://www.bowersharbor.com/visit-us/",
+      "sourceLabel": "Bowers Harbor visit page",
+      "validThrough": "2027-01-15",
+      "schedules": [
+        {
+          "label": "Posted hours",
+          "from": "2026-11-30",
+          "to": "2027-01-15",
+          "days": {
+            "sun": [
+              "11:00",
+              "18:00"
+            ],
+            "mon": [
+              "11:00",
+              "18:00"
+            ],
+            "tue": [
+              "11:00",
+              "18:00"
+            ],
+            "wed": [
+              "11:00",
+              "18:00"
+            ],
+            "thu": [
+              "11:00",
+              "18:00"
+            ],
+            "fri": [
+              "11:00",
+              "18:00"
+            ],
+            "sat": [
+              "11:00",
+              "18:00"
+            ]
+          }
+        }
+      ],
+      "closed": [
+        "thanksgiving",
+        "christmas"
+      ],
+      "special": [
+        {
+          "on": "christmas-eve",
+          "hours": [
+            "11:00",
+            "15:00"
+          ]
+        },
+        {
+          "on": "new-years-eve",
+          "hours": [
+            "11:00",
+            "17:00"
+          ]
+        },
+        {
+          "on": "new-years-day",
+          "hours": [
+            "12:00",
+            "16:00"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tabone",
+      "status": "confirmed",
+      "source": "https://tabonevineyards.com/",
+      "sourceLabel": "Tabone Vineyards home page",
+      "validThrough": "2027-01-15",
+      "schedules": [
+        {
+          "label": "Posted hours",
+          "from": "2026-11-30",
+          "to": "2027-01-15",
+          "days": {
+            "sun": [
+              "12:00",
+              "17:00"
+            ],
+            "mon": [
+              "12:00",
+              "17:00"
+            ],
+            "tue": null,
+            "wed": null,
+            "thu": [
+              "12:00",
+              "17:00"
+            ],
+            "fri": [
+              "11:00",
+              "17:00"
+            ],
+            "sat": [
+              "11:00",
+              "17:00"
+            ]
+          }
+        }
+      ],
+      "closed": [
+        "easter",
+        "thanksgiving",
+        "black-friday",
+        "christmas-eve",
+        "christmas",
+        "new-years-eve",
+        "new-years-day"
+      ]
+    },
+    {
+      "id": "bonobo",
+      "status": "confirmed",
+      "source": "https://bonobowinery.com/contact",
+      "sourceLabel": "Bonobo contact page",
+      "validThrough": "2027-01-15",
+      "schedules": [
+        {
+          "label": "Posted hours",
+          "from": "2026-11-30",
+          "to": "2027-01-15",
+          "days": {
+            "sun": [
+              "12:00",
+              "18:00"
+            ],
+            "mon": [
+              "13:00",
+              "19:00"
+            ],
+            "tue": [
+              "13:00",
+              "19:00"
+            ],
+            "wed": [
+              "13:00",
+              "19:00"
+            ],
+            "thu": [
+              "13:00",
+              "19:00"
+            ],
+            "fri": [
+              "12:00",
+              "20:00"
+            ],
+            "sat": [
+              "12:00",
+              "20:00"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "chateau-fontaine",
+      "status": "confirmed",
+      "source": "https://chateaufontaine.com/",
+      "sourceLabel": "Chateau Fontaine home page",
+      "validThrough": "2027-04-30",
+      "schedules": [
+        {
+          "label": "November hours",
+          "from": "2026-11-01",
+          "to": "2026-11-29",
+          "days": {
+            "sun": [
+              "12:00",
+              "17:00"
+            ],
+            "mon": [
+              "12:00",
+              "17:00"
+            ],
+            "tue": [
+              "12:00",
+              "17:00"
+            ],
+            "wed": [
+              "12:00",
+              "17:00"
+            ],
+            "thu": [
+              "12:00",
+              "17:00"
+            ],
+            "fri": [
+              "12:00",
+              "17:00"
+            ],
+            "sat": [
+              "12:00",
+              "17:00"
+            ]
+          }
+        },
+        {
+          "label": "December hours",
+          "from": "2026-12-01",
+          "to": "2026-12-20",
+          "days": {
+            "sun": [
+              "12:00",
+              "17:00"
+            ],
+            "mon": [
+              "12:00",
+              "17:00"
+            ],
+            "tue": null,
+            "wed": null,
+            "thu": [
+              "12:00",
+              "17:00"
+            ],
+            "fri": [
+              "12:00",
+              "17:00"
+            ],
+            "sat": [
+              "12:00",
+              "17:00"
+            ]
+          }
+        },
+        {
+          "label": "Holiday week hours",
+          "from": "2026-12-21",
+          "to": "2026-12-31",
+          "days": {
+            "sun": [
+              "12:00",
+              "17:00"
+            ],
+            "mon": [
+              "12:00",
+              "17:00"
+            ],
+            "tue": [
+              "12:00",
+              "17:00"
+            ],
+            "wed": [
+              "12:00",
+              "17:00"
+            ],
+            "thu": [
+              "12:00",
+              "17:00"
+            ],
+            "fri": [
+              "12:00",
+              "17:00"
+            ],
+            "sat": [
+              "12:00",
+              "17:00"
+            ]
+          }
+        },
+        {
+          "label": "Winter hours",
+          "from": "2027-01-01",
+          "to": "2027-04-30",
+          "days": {
+            "sun": [
+              "12:00",
+              "17:00"
+            ],
+            "mon": [
+              "12:00",
+              "17:00"
+            ],
+            "tue": null,
+            "wed": null,
+            "thu": [
+              "12:00",
+              "17:00"
+            ],
+            "fri": [
+              "12:00",
+              "17:00"
+            ],
+            "sat": [
+              "12:00",
+              "17:00"
+            ]
+          }
+        }
+      ],
+      "closed": [
+        "thanksgiving",
+        "christmas-eve",
+        "christmas",
+        "new-years-day"
+      ],
+      "special": [
+        {
+          "on": "new-years-eve",
+          "hours": [
+            "12:00",
+            "15:00"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blustone",
+      "status": "confirmed",
+      "source": "https://blustonevineyards.com/",
+      "sourceLabel": "Blustone Vineyards home page",
+      "validThrough": "2027-01-15",
+      "schedules": [
+        {
+          "label": "Posted hours",
+          "from": "2026-11-30",
+          "to": "2027-01-15",
+          "days": {
+            "sun": [
+              "12:00",
+              "17:00"
+            ],
+            "mon": [
+              "12:00",
+              "17:00"
+            ],
+            "tue": null,
+            "wed": null,
+            "thu": [
+              "12:00",
+              "17:00"
+            ],
+            "fri": [
+              "12:00",
+              "17:00"
+            ],
+            "sat": [
+              "12:00",
+              "18:00"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dune-bird",
+      "status": "confirmed",
+      "source": "https://dunebirdwinery.com/visit",
+      "sourceLabel": "Dune Bird visit page (winter hours)",
+      "validThrough": "2027-01-15",
+      "schedules": [
+        {
+          "label": "Winter hours",
+          "from": "2026-11-30",
+          "to": "2027-01-15",
+          "days": {
+            "sun": [
+              "12:00",
+              "19:00"
+            ],
+            "mon": null,
+            "tue": null,
+            "wed": null,
+            "thu": null,
+            "fri": [
+              "12:00",
+              "19:00"
+            ],
+            "sat": [
+              "12:00",
+              "19:00"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "45-north",
+      "status": "confirmed",
+      "source": "https://fortyfivenorth.com/tasting-room/",
+      "sourceLabel": "45 North tasting room page (fall and winter hours)",
+      "validThrough": "2027-01-15",
+      "schedules": [
+        {
+          "label": "Fall and winter hours",
+          "from": "2026-11-30",
+          "to": "2027-01-15",
+          "days": {
+            "sun": [
+              "12:00",
+              "17:00"
+            ],
+            "mon": [
+              "12:00",
+              "17:00"
+            ],
+            "tue": [
+              "12:00",
+              "17:00"
+            ],
+            "wed": [
+              "12:00",
+              "17:00"
+            ],
+            "thu": [
+              "12:00",
+              "17:00"
+            ],
+            "fri": [
+              "12:00",
+              "18:00"
+            ],
+            "sat": [
+              "12:00",
+              "18:00"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "boathouse-vineyards",
+      "status": "confirmed",
+      "source": "https://www.boathousevineyards.com/visit/",
+      "sourceLabel": "Boathouse Vineyards visit page",
+      "validThrough": "2027-01-15",
+      "schedules": [
+        {
+          "label": "Posted hours",
+          "from": "2026-11-30",
+          "to": "2027-01-15",
+          "days": {
+            "sun": [
+              "12:00",
+              "17:00"
+            ],
+            "mon": null,
+            "tue": null,
+            "wed": null,
+            "thu": [
+              "12:00",
+              "17:00"
+            ],
+            "fri": [
+              "12:00",
+              "17:00"
+            ],
+            "sat": [
+              "12:00",
+              "18:00"
+            ]
+          }
+        }
+      ],
+      "closed": [
+        "christmas",
+        "new-years-day"
+      ],
+      "special": [
+        {
+          "from": "2026-12-26",
+          "to": "2026-12-31",
+          "hours": "call",
+          "note": "Open every day between Christmas and New Year's Day; hours for those days are not posted."
+        }
+      ]
+    },
+    {
+      "id": "gilchrist-farm",
+      "status": "confirmed",
+      "source": "https://gilchristfarmwinery.com/",
+      "sourceLabel": "Gilchrist Farm home page",
+      "validThrough": "2027-01-15",
+      "schedules": [
+        {
+          "label": "Posted hours",
+          "from": "2026-11-30",
+          "to": "2027-01-15",
+          "days": {
+            "sun": null,
+            "mon": null,
+            "tue": null,
+            "wed": [
+              "12:00",
+              "20:00"
+            ],
+            "thu": [
+              "12:00",
+              "20:00"
+            ],
+            "fri": [
+              "12:00",
+              "20:00"
+            ],
+            "sat": [
+              "12:00",
+              "20:00"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mawby",
+      "status": "confirmed",
+      "source": "https://mawby.wine/visit",
+      "sourceLabel": "MAWBY visit page (winter hours and closure dates)",
+      "validThrough": "2027-04-30",
+      "schedules": [
+        {
+          "label": "Winter hours",
+          "from": "2026-11-01",
+          "to": "2027-04-30",
+          "days": {
+            "sun": [
+              "12:00",
+              "17:00"
+            ],
+            "mon": [
+              "12:00",
+              "17:00"
+            ],
+            "tue": null,
+            "wed": null,
+            "thu": [
+              "12:00",
+              "17:00"
+            ],
+            "fri": [
+              "12:00",
+              "17:00"
+            ],
+            "sat": [
+              "12:00",
+              "18:00"
+            ]
+          }
+        }
+      ],
+      "closed": [
+        "2026-11-16",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-12-24",
+        "2026-12-25",
+        "2027-01-01",
+        "2027-03-28"
+      ],
+      "special": [
+        {
+          "on": "2026-12-04",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2026-12-18",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-01-07",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-01-08",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-01-15",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-01-21",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-01-22",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-01-29",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-02-04",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-02-05",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-02-12",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-02-18",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-02-19",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-02-26",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-03-05",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-03-12",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-03-19",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-03-26",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-04-02",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-04-09",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-04-16",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-04-23",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        {
+          "on": "2027-04-30",
+          "hours": [
+            "12:00",
+            "18:00"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "good-harbor",
+      "status": "confirmed",
+      "source": "https://www.goodharbor.com/visit-us",
+      "sourceLabel": "Good Harbor visit page (November hours)",
+      "validThrough": "2026-11-30",
+      "schedules": [
+        {
+          "label": "November hours",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "days": {
+            "sun": [
+              "11:00",
+              "19:00"
+            ],
+            "mon": [
+              "11:00",
+              "18:00"
+            ],
+            "tue": null,
+            "wed": null,
+            "thu": [
+              "11:00",
+              "18:00"
+            ],
+            "fri": [
+              "11:00",
+              "19:00"
+            ],
+            "sat": [
+              "11:00",
+              "19:00"
+            ]
+          }
+        }
+      ],
+      "closed": [
+        "easter",
+        "thanksgiving",
+        "christmas-eve",
+        "christmas",
+        "new-years-day"
+      ]
+    },
+    {
+      "id": "aurora-cellars",
+      "status": "confirmed",
+      "source": "https://www.auroracellars.com/visit-us",
+      "sourceLabel": "Aurora Cellars visit page (November hours)",
+      "validThrough": "2026-11-30",
+      "schedules": [
+        {
+          "label": "November hours",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "days": {
+            "sun": [
+              "12:00",
+              "19:00"
+            ],
+            "mon": [
+              "12:00",
+              "18:00"
+            ],
+            "tue": [
+              "12:00",
+              "18:00"
+            ],
+            "wed": [
+              "12:00",
+              "18:00"
+            ],
+            "thu": [
+              "12:00",
+              "18:00"
+            ],
+            "fri": [
+              "12:00",
+              "18:00"
+            ],
+            "sat": [
+              "12:00",
+              "19:00"
+            ]
+          }
+        }
+      ],
+      "closed": [
+        "easter",
+        "thanksgiving",
+        "christmas-eve",
+        "christmas",
+        "new-years-day"
+      ]
+    },
+    {
+      "id": "rove-estate",
+      "status": "confirmed",
+      "source": "https://rovewinery.com/",
+      "sourceLabel": "Rove Estate home page (winter hours)",
+      "validThrough": "2027-01-15",
+      "schedules": [
+        {
+          "label": "Winter hours",
+          "from": "2026-11-30",
+          "to": "2027-01-15",
+          "days": {
+            "sun": [
+              "12:00",
+              "17:00"
+            ],
+            "mon": [
+              "12:00",
+              "18:00"
+            ],
+            "tue": [
+              "12:00",
+              "18:00"
+            ],
+            "wed": [
+              "12:00",
+              "18:00"
+            ],
+            "thu": [
+              "12:00",
+              "18:00"
+            ],
+            "fri": [
+              "12:00",
+              "19:00"
+            ],
+            "sat": [
+              "12:00",
+              "19:00"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "big-little-wines",
+      "status": "confirmed",
+      "source": "https://www.biglittlewines.com/visit",
+      "sourceLabel": "bigLITTLE Wines visit page",
+      "validThrough": "2027-11-30",
+      "schedules": [
+        {
+          "label": "Winter hours",
+          "from": "11-01",
+          "to": "04-30",
+          "days": {
+            "sun": [
+              "12:00",
+              "17:00"
+            ],
+            "mon": [
+              "12:00",
+              "17:00"
+            ],
+            "tue": null,
+            "wed": null,
+            "thu": [
+              "12:00",
+              "17:00"
+            ],
+            "fri": [
+              "12:00",
+              "17:00"
+            ],
+            "sat": [
+              "12:00",
+              "18:00"
+            ]
+          }
+        }
+      ],
+      "closed": [
+        "thanksgiving",
+        "christmas",
+        "new-years-day"
+      ]
+    },
+    {
+      "id": "amoritas-vineyards",
+      "status": "confirmed",
+      "source": "https://amoritasvineyards.com/",
+      "sourceLabel": "Amoritas Vineyards home page (winter hours)",
+      "validThrough": "2027-01-15",
+      "schedules": [
+        {
+          "label": "Winter hours",
+          "from": "2026-11-30",
+          "to": "2027-01-15",
+          "days": {
+            "sun": [
+              "12:00",
+              "18:00"
+            ],
+            "mon": [
+              "12:00",
+              "18:00"
+            ],
+            "tue": null,
+            "wed": null,
+            "thu": [
+              "12:00",
+              "18:00"
+            ],
+            "fri": [
+              "12:00",
+              "18:00"
+            ],
+            "sat": [
+              "12:00",
+              "18:00"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "brengman-family-wines",
+      "status": "confirmed",
+      "source": "https://brengmanfamilywines.com/contact-us",
+      "sourceLabel": "Brengman Family Wines contact page (fall and winter hours)",
+      "validThrough": "2027-01-15",
+      "schedules": [
+        {
+          "label": "Fall and winter hours",
+          "from": "2026-11-30",
+          "to": "2027-01-15",
+          "days": {
+            "sun": [
+              "13:00",
+              "19:00"
+            ],
+            "mon": [
+              "13:00",
+              "19:00"
+            ],
+            "tue": [
+              "13:00",
+              "19:00"
+            ],
+            "wed": [
+              "13:00",
+              "19:00"
+            ],
+            "thu": [
+              "13:00",
+              "19:00"
+            ],
+            "fri": [
+              "12:00",
+              "20:00"
+            ],
+            "sat": [
+              "12:00",
+              "20:00"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "glen-arbor-wines",
+      "status": "confirmed",
+      "source": "https://glenarborwines.com/",
+      "sourceLabel": "Glen Arbor Wines home page (fall hours)",
+      "validThrough": "2026-12-20",
+      "schedules": [
+        {
+          "label": "Fall hours",
+          "from": "2026-11-30",
+          "to": "2026-12-20",
+          "days": {
+            "sun": [
+              "13:00",
+              "17:00"
+            ],
+            "mon": [
+              "13:00",
+              "17:00"
+            ],
+            "tue": [
+              "13:00",
+              "17:00"
+            ],
+            "wed": [
+              "13:00",
+              "17:00"
+            ],
+            "thu": [
+              "13:00",
+              "17:00"
+            ],
+            "fri": [
+              "13:00",
+              "20:00"
+            ],
+            "sat": [
+              "13:00",
+              "20:00"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "suttons-bay-ciders",
+      "status": "confirmed",
+      "source": "https://suttonsbayciders.com/",
+      "sourceLabel": "Suttons Bay Ciders home page",
+      "validThrough": "2027-01-15",
+      "schedules": [
+        {
+          "label": "Posted hours",
+          "from": "2026-11-30",
+          "to": "2027-01-15",
+          "days": {
+            "sun": [
+              "12:00",
+              "17:00"
+            ],
+            "mon": null,
+            "tue": null,
+            "wed": null,
+            "thu": null,
+            "fri": [
+              "13:00",
+              "18:00"
+            ],
+            "sat": [
+              "12:00",
+              "19:00"
+            ]
+          }
+        },
+        {
+          "label": "Holiday hours",
+          "from": "2026-12-18",
+          "to": "2027-01-03",
+          "days": {
+            "sun": [
+              "12:00",
+              "18:00"
+            ],
+            "mon": [
+              "12:00",
+              "18:00"
+            ],
+            "tue": [
+              "12:00",
+              "18:00"
+            ],
+            "wed": [
+              "12:00",
+              "18:00"
+            ],
+            "thu": [
+              "12:00",
+              "18:00"
+            ],
+            "fri": [
+              "12:00",
+              "18:00"
+            ],
+            "sat": [
+              "12:00",
+              "18:00"
+            ]
+          }
+        }
+      ],
+      "closed": [
+        "christmas"
+      ]
+    },
+    {
+      "id": "two-k-farms",
+      "status": "confirmed",
+      "source": "https://twokfarms.com/",
+      "sourceLabel": "Two K Farms home page",
+      "validThrough": "2027-01-15",
+      "schedules": [
+        {
+          "label": "Posted hours",
+          "from": "2026-11-30",
+          "to": "2027-01-15",
+          "days": {
+            "sun": [
+              "12:00",
+              "17:00"
+            ],
+            "mon": null,
+            "tue": null,
+            "wed": [
+              "12:00",
+              "17:00"
+            ],
+            "thu": [
+              "12:00",
+              "17:00"
+            ],
+            "fri": [
+              "12:00",
+              "18:00"
+            ],
+            "sat": [
+              "12:00",
+              "19:00"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tandem-ciders",
+      "status": "confirmed",
+      "source": "https://tandemciders.com/",
+      "sourceLabel": "Tandem Ciders home page",
+      "validThrough": "2027-01-15",
+      "schedules": [
+        {
+          "label": "Posted hours",
+          "from": "2026-11-30",
+          "to": "2027-01-15",
+          "days": {
+            "sun": [
+              "12:00",
+              "17:00"
+            ],
+            "mon": [
+              "12:00",
+              "18:00"
+            ],
+            "tue": [
+              "12:00",
+              "18:00"
+            ],
+            "wed": [
+              "12:00",
+              "18:00"
+            ],
+            "thu": [
+              "12:00",
+              "18:00"
+            ],
+            "fri": [
+              "12:00",
+              "18:00"
+            ],
+            "sat": [
+              "12:00",
+              "18:00"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "2-lads",
+      "status": "unconfirmed",
+      "reason": "The winery's own site could not be reached and the website on file points to an unrelated company."
+    },
+    {
+      "id": "hawthorne-vineyards",
+      "status": "unconfirmed",
+      "reason": "The winery's own site lists no hours, and other listings disagree on whether it is open in winter."
+    },
+    {
+      "id": "leelanau-wine-cellars",
+      "status": "unconfirmed",
+      "reason": "The winery's own site could not be reached and the website on file points to an unrelated site."
+    },
+    {
+      "id": "verterra-leland",
+      "status": "unconfirmed",
+      "reason": "The winery's own site lists no hours."
+    },
+    {
+      "id": "the-ridge-at-verterra",
+      "status": "unconfirmed",
+      "reason": "The winery's own site lists no hours."
+    },
+    {
+      "id": "three-trees",
+      "status": "unconfirmed",
+      "reason": "The site shows only today's hours, not a weekly schedule."
+    },
+    {
+      "id": "green-bird-organic",
+      "status": "unconfirmed",
+      "reason": "The site's hours fields are blank placeholders."
+    },
+    {
+      "id": "ciccone",
+      "status": "unconfirmed",
+      "reason": "The winery's own site lists no hours."
+    },
+    {
+      "id": "french-valley",
+      "status": "unconfirmed",
+      "reason": "The winery's own site could not be reached."
+    },
+    {
+      "id": "laurentide-winery",
+      "status": "unconfirmed",
+      "reason": "The winery's own site lists no hours."
+    },
+    {
+      "id": "soul-squeeze-cellars",
+      "status": "unconfirmed",
+      "reason": "The site lists only Thanksgiving week hours."
+    },
+    {
+      "id": "nathaniel-rose",
+      "status": "unconfirmed",
+      "reason": "The website on file no longer belongs to the winery."
+    },
+    {
+      "id": "cherry-republic-winery",
+      "status": "unconfirmed",
+      "reason": "The Glen Arbor page lists no winery hours."
+    },
+    {
+      "id": "shady-lane-cellars",
+      "status": "unconfirmed",
+      "reason": "The posted hours match the summer schedule and the page still shows a 2024 holiday date."
+    },
+    {
+      "id": "left-foot-charley",
+      "status": "unconfirmed",
+      "reason": "The winery's own pages list two different weekly schedules."
+    },
+    {
+      "id": "the-barrel-room",
+      "status": "unconfirmed",
+      "reason": "Left Foot Charley's own pages list two different Barrel Room schedules."
+    },
+    {
+      "id": "taproot-cider-house",
+      "status": "unconfirmed",
+      "reason": "No official hours page was found, and the website on file points to an unrelated business."
+    },
+    {
+      "id": "northern-natural-cider-house",
+      "status": "unconfirmed",
+      "reason": "No published hours."
+    },
+    {
+      "id": "bel-lago",
+      "status": "unconfirmed",
+      "reason": "No website on file."
+    },
+    {
+      "id": "willow-winery",
+      "status": "unconfirmed",
+      "reason": "No website on file."
+    },
+    {
+      "id": "silver-leaf",
+      "status": "unconfirmed",
+      "reason": "No website on file."
+    }
+  ]
+}

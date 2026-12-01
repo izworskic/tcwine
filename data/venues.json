@@ -68,7 +68,7 @@
       "Sunday"
     ],
     "needsHours": false,
-    "website": "https://leelanau.com",
+    "website": null,
     "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=45.05521%2C-85.5883475&destination_place_id=ChIJze-kKgUoS00RRb8-JhhryR8&travelmode=driving",
     "mapsUrl": "https://www.google.com/maps/place/?q=place_id:ChIJze-kKgUoS00RRb8-JhhryR8",
     "view": "bay",
@@ -331,7 +331,7 @@
       "Sunday"
     ],
     "needsHours": false,
-    "website": "https://verterra.com",
+    "website": "https://www.verterrawinery.com",
     "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=45.0992916%2C-85.6411861&destination_place_id=ChIJBdazqmMmS00RI7nSOdwNQR4&travelmode=driving",
     "mapsUrl": "https://www.google.com/maps/place/?q=place_id:ChIJBdazqmMmS00RI7nSOdwNQR4",
     "view": "bay",
@@ -693,7 +693,7 @@
       "Sunday"
     ],
     "needsHours": false,
-    "website": "https://verterra.com",
+    "website": "https://www.verterrawinery.com",
     "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=45.0229492%2C-85.7595811&destination_place_id=ChIJebyqXtoxS00RDIF-6Ft9JOE&travelmode=driving",
     "mapsUrl": "https://www.google.com/maps/place/?q=place_id:ChIJebyqXtoxS00RDIF-6Ft9JOE",
     "view": "town",
@@ -2367,7 +2367,7 @@
       "Sunday"
     ],
     "needsHours": false,
-    "website": "https://lads.com",
+    "website": null,
     "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=44.9342419%2C-85.4960448&destination_place_id=ChIJ1WCqixPTSk0R32GumC6DelI&travelmode=driving",
     "mapsUrl": "https://www.google.com/maps/place/?q=place_id:ChIJ1WCqixPTSk0R32GumC6DelI",
     "view": "bay",
@@ -2777,7 +2777,7 @@
       "Saturday"
     ],
     "needsHours": false,
-    "website": "https://barrel.com",
+    "website": "https://leftfootcharley.com/visit-us/the-barrel-room/",
     "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=44.7564352%2C-85.6462128&destination_place_id=ChIJ6e0kFZ0zHogRZz96Shzujj8&travelmode=driving",
     "mapsUrl": "https://www.google.com/maps/place/?q=place_id:ChIJ6e0kFZ0zHogRZz96Shzujj8",
     "view": "indoor",
@@ -3236,7 +3236,7 @@
       "Sunday"
     ],
     "needsHours": false,
-    "website": "https://taproothouse.com",
+    "website": null,
     "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=44.7639945%2C-85.6180232&destination_place_id=ChIJG94iLaEyHogRAe_WAdrVTMw&travelmode=driving",
     "mapsUrl": "https://www.google.com/maps/place/?q=place_id:ChIJG94iLaEyHogRAe_WAdrVTMw",
     "view": "downtown",
@@ -5686,7 +5686,7 @@
       "Sunday"
     ],
     "needsHours": true,
-    "website": "https://nathanielrosewine.com",
+    "website": null,
     "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=45.009329%2C-85.623055&travelmode=driving",
     "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Nathaniel%20Rose%20Wines%20Michigan",
     "view": "bay",
