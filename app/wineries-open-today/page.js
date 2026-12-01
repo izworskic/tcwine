@@ -27,6 +27,10 @@ const checkedLabel = new Date(checked + "T12:00:00Z").toLocaleDateString("en-US"
 const base = addDays(checked, 7);
 const ref = { mon: nextRegular(base, 1), fri: nextRegular(base, 5), sat: nextRegular(base, 6), sun: nextRegular(base, 0) };
 const refMonth = new Date(ref.sat + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "long" });
+// The by-winery list shows only hours still in force for the reference week; anything that
+// has expired (for example November-only hours) moves to call ahead, matching the live answer.
+const current = confirmed.filter((v) => v.record.validThrough >= ref.sat && scheduleFor(v.record, ref.sat));
+const expired = confirmed.filter((v) => !current.includes(v));
 const openOn = (iso) => list.filter((v) => dayStatus(v.record, iso).state === "open");
 const names = (arr) => {
   const n = arr.map((v) => v.name);
@@ -146,8 +150,8 @@ export default function Page() {
         <h2>Posted winter hours by winery</h2>
         <p>Hours in force the week after {checkedLabel}, from each winery&apos;s own website. Holiday closures are applied in the live answer above.</p>
         <ul className="ot-static">
-          {confirmed.map((v) => {
-            const s = scheduleFor(v.record, ref.sat) || scheduleFor(v.record, checked);
+          {current.map((v) => {
+            const s = scheduleFor(v.record, ref.sat);
             return (
               <li key={v.id}>
                 <a href={`/winery/${v.id}`}>{v.name}</a>, {v.town}: {s ? `${weekText(s)} (${s.label.toLowerCase()})` : "see source"}.{" "}
@@ -159,6 +163,13 @@ export default function Page() {
         </ul>
         <h3>Call ahead before visiting</h3>
         <ul className="ot-static">
+          {expired.map((v) => (
+            <li key={v.id}>
+              <a href={`/winery/${v.id}`}>{v.name}</a>, {v.town}: posted hours only through{" "}
+              {new Date(v.record.validThrough + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric" })}.
+              {v.phone ? ` Phone ${v.phone.replace(/^\+1 /, "")}.` : ""}
+            </li>
+          ))}
           {unconfirmed.map((v) => (
             <li key={v.id}>
               <a href={`/winery/${v.id}`}>{v.name}</a>, {v.town}: {v.record?.reason || "No verified hours."}

@@ -97,6 +97,9 @@ assert.match(page, /@\/data\/seasonal-hours\.json/);
 assert.doesNotMatch(page + component, /\.hours\?\.\[|v\.hours\b|openDays/);
 assert.doesNotMatch(page + component, /—|–/);
 assert.match(read("../app/sitemap.js"), /"wineries-open-today"/);
+// The by-winery list must drop expired hours to call ahead, the same as the live answer.
+assert.match(page, /validThrough >= ref\.sat/);
+assert.match(page, /expired\.map/);
 
 const confirmed = data.venues.filter((r) => r.status === "confirmed").length;
 console.log(`open-hours: ${data.venues.length} records, ${confirmed} confirmed, ${data.venues.length - confirmed} call ahead; all checks pass`);
