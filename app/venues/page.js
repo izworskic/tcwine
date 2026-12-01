@@ -61,6 +61,11 @@ export default function VenuesPage() {
         suggested visit length so you can pace a tasting day realistically.
       </p>
       <p>
+        Visiting between November and April? Many schedules here are summer hours. For winter,{" "}
+        <a href="/wineries-open-today">see which wineries are open today and this weekend</a>, from hours
+        checked on each winery&apos;s own site.
+      </p>
+      <p>
         <a href="/">Open the interactive planner</a> to route a tasting day
         against these hours, with drive times and daylight built in.
       </p>

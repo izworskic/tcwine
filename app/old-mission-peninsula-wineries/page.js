@@ -42,6 +42,7 @@ export default function Page() {
         <p>We opened an actual October wine weekend at <Link href="/winery/bonobo">Bonobo Winery</Link> before spending the next day in Leelanau. <Link href="/leelanau-wine-weekend">Read the firsthand weekend</Link> and compare it with the suggested <Link href="/one-day-itineraries">three-winery Old Mission loop</Link>.</p>
         <p><strong>Planning around lunch?</strong> A tasting-room food label is not proof that a kitchen is serving at noon. Our <Link href="/traverse-city-wineries-with-food#food-v7-title">Old Mission food-and-wine decision engine</Link> separates full meals from small plates, checks documented hours and proposes one meal plus no more than one additional tasting.</p>
         <nav className="wine-search-actions" aria-label="Related Old Mission winery guides">
+          <Link href="/wineries-open-today">Which wineries are open today</Link>
           <Link href="/best-traverse-city-wineries-with-views">Wineries with bay views</Link>
           <Link href="/traverse-city-wineries-with-food#food-v7-title">Find a real lunch and winery route</Link>
           <Link href="/leelanau-peninsula-wine-trail">Compare with Leelanau</Link>

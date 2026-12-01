@@ -16,6 +16,7 @@ const ROUTES = [
   "fall-color-wine-tour",
   "suttons-bay-tasting-rooms",
   "venues",
+  "wineries-open-today",
   "compare-wineries",
   "wine-country-now",
   "wine-country-data",

@@ -1854,3 +1854,20 @@ main.tc-page .morelinks{margin-top:40px;padding-top:14px;border-top:1px solid #d
 @media (max-width:860px){.planner-shell:not(.planner-shell-embedded) #main{min-height:0}}
 
 @media (min-width:861px){.planner-shell:not(.planner-shell-embedded) #plan{max-height:max(560px,70vh)}}
+
+/* Wineries open today (seasonal hours) */
+.ot-box{border:1px solid #e3ddd2;border-radius:10px;padding:14px 16px;margin:18px 0 26px;background:#fff}
+.ot-controls{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.ot-answer{margin:10px 0 4px}
+.ot-loading{margin:0;color:#6b665d}
+.ot-group h3{font-size:1rem;margin:16px 0 6px}
+.ot-count{font-weight:400;color:#6b665d}
+.ot-list{list-style:none;margin:0;padding:0}
+.ot-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #eee8de}
+.ot-name{display:flex;flex-direction:column}
+.ot-place{font-size:.85rem;color:#6b665d}
+.ot-when{text-align:right;display:flex;flex-direction:column;align-items:flex-end;font-size:.95rem}
+.ot-source{font-size:.8rem;color:#6b665d}
+.ot-static li{margin:4px 0}
+@media(max-width:520px){.ot-row{flex-direction:column;gap:2px}.ot-when{text-align:left;align-items:flex-start}}
+.ot-box .ot-list{padding-left:0;margin-left:0}

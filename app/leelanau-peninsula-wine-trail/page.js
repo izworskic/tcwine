@@ -44,6 +44,7 @@ export default function Page() {
       <p className="search-lede">
         Map {N} Leelanau Peninsula wineries by town, including {OFFICIAL_WINERIES} wineries that are current official Leelanau Peninsula Wine Trail members, then build a route that fits the wine day instead of treating the peninsula as one long list.
       </p>
+      <p>Visiting between November and April? Many Leelanau tasting rooms close two or three days a week in winter. <a href="/wineries-open-today">See which wineries are open today and this weekend</a>, from hours checked on each winery&apos;s own site.</p>
       <section className="wine-search-arrival" aria-label="Leelanau winery map quick answers">
         <h2>Where should you start the Leelanau Peninsula wine trail?</h2>
         <p><strong>Start in Suttons Bay</strong> for a compact wine day and sparkling wine at <Link href="/winery/mawby">MAWBY</Link>. <strong>Start around Lake Leelanau</strong> if you are staying near the village or want to visit a nearby cluster of tasting rooms. We chose it as our base for a recent two-night October trip.</p>
