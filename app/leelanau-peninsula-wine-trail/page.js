@@ -57,6 +57,13 @@ export default function Page() {
         <p><strong>Start in Suttons Bay</strong> for a compact wine day and sparkling wine at <Link href="/winery/mawby">MAWBY</Link>. <strong>Start around Lake Leelanau</strong> if you are staying near the village or want to visit a nearby cluster of tasting rooms. We chose it as our base for a recent two-night October trip.</p>
         <p>Northport, Glen Arbor, and the Suttons Bay–Lake Leelanau villages are different day trips. Choose one cluster, not the entire peninsula. Confirm current hours, driving and reservations before committing to a route.</p>
         <p><strong>Need a real lunch?</strong> The food tags below are historic directory notes, not independently verified kitchen windows. Our <Link href="/traverse-city-wineries-with-food">food-and-wine service audit</Link> currently supports an interactive lunch planner for <strong>Old Mission only</strong>; we do not pretend that it verifies Leelanau meals yet.</p>
+        <div className="leelanau-meals">
+          <h3>Plan a real meal along the way</h3>
+          <p><strong>Suttons Bay:</strong> <a href="https://hoplotbrewing.com/menu/">Hop Lot's food menu</a> and <a href="https://hoplotbrewing.com/visit/">kitchen and taproom hours</a>. The operator lists a Wednesday closure.</p>
+          <p><strong>Southern Leelanau:</strong> <a href="https://www.farmclubtc.com/restaurant-2">Farm Club's restaurant</a> publishes separate restaurant and market hours; table seating is first come, first served.</p>
+          <p><strong>Downtown Suttons Bay:</strong> <a href="https://gilchristfarmwinery.com/menu">Gilchrist Farm's seasonal menu</a>. Confirm kitchen service directly before building a day around lunch.</p>
+          <p className="leelanau-meal-note">Operator pages checked December 7, 2026. These are meal leads, not scheduled kitchen availability or confirmed seating.</p>
+        </div>
         <nav className="wine-search-actions" aria-label="Leelanau wine planning paths">
           <Link href="/suttons-bay-tasting-rooms">Suttons Bay tasting rooms</Link>
           <Link href="/wine/sparkling">Leelanau sparkling-wine wineries</Link>
@@ -106,7 +113,7 @@ export default function Page() {
         {" or use the "}<Link href="/fall-color-wine-tour">fall color wine tour</Link>
         {" covers the M-22 shore drive at peak."}
       </p>
-      <VenueHours title="Leelanau Peninsula winery hours" areas={["leelanau"]} categories={["winery"]} />
+      <VenueHours title="Leelanau Peninsula tasting-room hours" areas={["leelanau"]} categories={["winery","brewery","cidery","distillery"]} />
       <AuthorNote context="Leelanau Peninsula wine country" />
       <nav className="morelinks">{"More guides: "}<Link href="/">Planner home</Link>{" \u00b7 "}<Link href="/venues">All tasting room hours</Link>{" \u00b7 "}<Link href="/suttons-bay-tasting-rooms">Suttons Bay rooms</Link>{" \u00b7 "}<Link href="/old-mission-peninsula-wineries">Old Mission wineries</Link>{" \u00b7 "}<Link href="/one-day-itineraries">One-day itineraries</Link></nav>
       </div>
