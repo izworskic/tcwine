@@ -118,6 +118,7 @@ export default function Planner({
       ? readWinePlanFromHash(window.location.hash, winePlanOptions)
       : null;
 
+    let routeGeneration = 0;
     function currentWinePlan(){
       return normalizeWinePlan({
         origin: state.origin,
@@ -150,6 +151,8 @@ export default function Planner({
       state.selected = clean.selected.slice();
       state.mode = "choose";
       state.scheduled = null;
+      state.intent = null; state.auto = false; state.notice = ""; state.must = {dog:false,food:false,view:false}; state.userMust = {};
+      routeGeneration++;
       return true;
     }
 
@@ -295,6 +298,7 @@ export default function Planner({
     }
     function loadStarter(id){
       const p = STARTERS.find((s)=>s.id===id); if(!p) return;
+      state.intent=null; state.auto=false; state.notice=""; state.must={dog:false,food:false,view:false}; state.userMust={};
       trackWineEvent("wine_starter_loaded", { starter: p.id, context: analyticsContext });
       state.beverages = new Set(p.beverages||[]);
       state.poiKinds = new Set(p.poiKinds||[]);
@@ -342,7 +346,7 @@ export default function Planner({
     function toggleSelect(id){
       const wasIn = state.selected.includes(id);
       const item = byId(id);
-      state.auto = false;
+      state.auto = false; routeGeneration++;
       if(wasIn) state.selected = state.selected.filter((x)=>x!==id);
       else state.selected = [...state.selected, id];
       if(item) trackWineEvent("wine_stop_toggled", {
@@ -396,7 +400,7 @@ export default function Planner({
     function reflow(){
       if(state.intent && state.auto){
         if(rerunIntent()){ buildDay(); return; }
-        state.mode="choose"; state.notice="Nothing fits those choices on that day. Try another day, an earlier start, or fewer must-haves."; renderPanel(); drawMap(); return;
+        routeGeneration++; state.scheduled=null; state.mode="choose"; state.notice="Nothing fits those choices on that day. Try another day, an earlier start, or fewer must-haves."; renderPanel(); drawMap(); return;
       }
       if(state.mode==="day") buildDay(); else { renderPanel(); drawMap(); }
     }
@@ -520,9 +524,12 @@ export default function Planner({
 
     async function buildDay(){
       readBuildControls();
+      const request = ++routeGeneration;
       if(!state.selected.length) return;
+      const snapshot = JSON.stringify(currentWinePlan());
       const ordered = twoOpt(state.selected);
       const route = await fetchRoute(ordered);
+      if(request !== routeGeneration || snapshot !== JSON.stringify(currentWinePlan())) return;
       let legDur=null, geometry=null;
       if(route && route.legs && route.legs.length === ordered.length+1){
         legDur = route.legs.map((l)=>l.durationMin);
@@ -543,7 +550,7 @@ export default function Planner({
       state.mode = "day"; renderPanel(); drawMap(); renderMyWineDay();
       if(state.focusPlan){ state.focusPlan=false; focusPlan(); }
     }
-    function removeAndRebuild(id){ state.selected = state.selected.filter((x)=>x!==id); if(state.selected.length) buildDay(); else { state.mode="choose"; renderPanel(); drawMap(); } }
+    function removeAndRebuild(id){ routeGeneration++; state.selected = state.selected.filter((x)=>x!==id); if(state.selected.length) buildDay(); else { state.mode="choose"; renderPanel(); drawMap(); } }
 
     function readBuildControls(){
       state.start = document.getElementById("timeInput").value || state.start;
@@ -917,7 +924,7 @@ export default function Planner({
         if(t.id==="buildBtn2") return buildDay();
         if(t.id==="suggestBtn") return suggest();
         if(t.id==="sightBtn") return addSightAlongWay();
-        if(t.id==="backBtn"){ state.mode="choose"; renderPanel(); drawMap(); return; }
+        if(t.id==="backBtn"){ routeGeneration++; state.mode="choose"; renderPanel(); drawMap(); return; }
         if(t.id==="sharePlanBtn") return shareExactWinePlan();
       if(t.id==="savePlanBtn") return saveCurrentWinePlan();
       if(t.id==="shareBtn") return copyShare();
@@ -968,7 +975,7 @@ export default function Planner({
     const onLensTime=(e)=>{ if(!e.detail||!e.detail.time) return; state.start=e.detail.time; const ti=document.getElementById("timeInput"); if(ti) ti.value=state.start; if(state.intent && state.auto) reflow(); else if(state.mode==="day") buildDay(); else emitState(); };
     window.addEventListener("tcwine:toggle",onLensToggle); window.addEventListener("tcwine:style",onLensStyle); window.addEventListener("tcwine:time",onLensTime);
     emitState();
-    return () => { window.removeEventListener("tcwine:toggle",onLensToggle); window.removeEventListener("tcwine:style",onLensStyle); window.removeEventListener("tcwine:time",onLensTime); if (map) { map.remove(); map = null; } };
+    return () => { routeGeneration++; window.removeEventListener("tcwine:toggle",onLensToggle); window.removeEventListener("tcwine:style",onLensStyle); window.removeEventListener("tcwine:time",onLensTime); if (map) { map.remove(); map = null; } };
   }, []);
 
   return (
