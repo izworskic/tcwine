@@ -599,7 +599,7 @@ export default function Planner({
         : state.area === "leelanau"
           ? { center:[44.98,-85.82], zoom:9 }
           : { center:[44.95,-85.65], zoom:10 };
-      map = L.map("map",{zoomControl:true}).setView(initialView.center, initialView.zoom);
+      map = L.map("map",{zoomControl:true,scrollWheelZoom:!regionalLanding}).setView(initialView.center, initialView.zoom);
       const osmAttribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
       const roads = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
         { attribution: osmAttribution, maxZoom: 19 });
@@ -1035,6 +1035,39 @@ export default function Planner({
     return () => { routeGeneration++; window.removeEventListener("tcwine:toggle",onLensToggle); window.removeEventListener("tcwine:style",onLensStyle); window.removeEventListener("tcwine:time",onLensTime); if (map) { map.remove(); map = null; } };
   }, []);
 
+  const isLeelanau = preset.analyticsContext === "leelanau_map";
+  const intentPanel = ((!embedded || preset.analyticsContext === "leelanau_map") && (
+        <section id="intents" className="intent-bar" data-qgroup aria-label="What kind of day are you planning?">
+          <div className="intent-label">What kind of day? <span>One tap suggests a route; change anything after.</span></div>
+          <div id="intentChips" className="intent-chips" role="group" aria-label="Kind of day"></div>
+          {preset.analyticsContext !== "leelanau_map" && <div className="need-row"><span>Must have</span><div id="needChips" className="chips" role="group" aria-label="Must have"></div></div>}
+        </section>
+      ));
+  const controlsPanel = (<section id="controls" className="hide-adv">
+        <div className="trip-row" data-qgroup>
+        <div className="grp"><label htmlFor="originSelect">Starting from</label><select id="originSelect"></select></div>
+        <div className="grp"><label htmlFor="dateInput">Date</label><input type="date" id="dateInput" /></div>
+        <div className="grp"><label htmlFor="timeInput">Start time</label><input type="time" id="timeInput" /></div>
+        </div>
+        <div className="grp adv-phone"><label>Tasting</label><div id="bevChips" className="chips"></div></div>
+        <div className="grp grow adv"><label>Styles (optional, pick any)</label><div id="styleCloud" className="chips style-cloud"></div></div>
+        <div className="grp adv-phone"><label>Add sights</label><div id="sightChips" className="chips"></div></div>
+        <div className="grp adv-phone"><label>Area</label><div id="areaChips" className="chips"></div></div>
+        <div className="grp adv"><label htmlFor="doneByInput">Done by</label><input type="time" id="doneByInput" /></div>
+        <div className="grp small adv"><label htmlFor="stopsInput">Suggest size</label><input type="number" id="stopsInput" min="2" max="6" defaultValue="3" /></div>
+        <div className="grp adv"><label>Pace</label><div id="paceChips" className="chips"></div></div>
+        <div className="grp check adv"><label><input type="checkbox" id="ddToggle" /> I have a designated driver</label></div>
+        <button type="button" id="moreToggle" className="more-toggle" aria-expanded="false">More filters</button>
+      </section>);
+  const clusterPanel = (preset.analyticsContext === "leelanau_map" && <section className="lee-cluster-desk" aria-label="Explore by village">
+        <div className="lee-cluster-heading"><strong>Explore by village</strong><span>Choose an area, not a fixed tour.</span></div>
+        <div id="leeClusters" className="lee-cluster-tabs" role="group" aria-label="Planning area">
+          <button type="button" data-cluster="all" aria-pressed="true">All peninsula</button>
+          {CLUSTERS.map(c=><button type="button" key={c.id} data-cluster={c.id} aria-pressed="false"><span>{c.name}</span><small>{clusterInventory(venuesData,c.id).total} stops</small></button>)}
+        </div>
+        <p id="leeClusterInfo" role="status">Choose a village to narrow the map and suggestions.</p>
+        <p id="leeTileStatus" role="status" hidden>Background map temporarily unavailable. Use the stop list to keep planning.</p>
+      </section>);
   return (
     <>
       <header className={embedded ? "planner-head embedded" : "planner-head has-hero"}>
@@ -1066,42 +1099,35 @@ export default function Planner({
         </div>
         <div id="myWineDayDrawer" className="my-wine-day-drawer" hidden></div>
       </section>
-      {(!embedded || preset.analyticsContext === "leelanau_map") && (
-        <section id="intents" className="intent-bar" data-qgroup aria-label="What kind of day are you planning?">
-          <div className="intent-label">What kind of day? <span>One tap suggests a route; change anything after.</span></div>
-          <div id="intentChips" className="intent-chips" role="group" aria-label="Kind of day"></div>
-          {preset.analyticsContext !== "leelanau_map" && <div className="need-row"><span>Must have</span><div id="needChips" className="chips" role="group" aria-label="Must have"></div></div>}
-        </section>
-      )}
-      <section id="controls" className="hide-adv">
-        <div className="trip-row" data-qgroup>
-        <div className="grp"><label htmlFor="originSelect">Starting from</label><select id="originSelect"></select></div>
-        <div className="grp"><label htmlFor="dateInput">Date</label><input type="date" id="dateInput" /></div>
-        <div className="grp"><label htmlFor="timeInput">Start time</label><input type="time" id="timeInput" /></div>
+      {isLeelanau ? (
+        <div id="main" className="lee-workspace" aria-label="Leelanau map and day planner">
+          <div className="lee-map-column">
+            {clusterPanel}
+            <div id="map" aria-label="Interactive tasting and sightseeing map"></div>
+            <div className="lee-map-key" aria-label="Map legend">
+              <span><i style={{borderColor:"var(--wine)"}}/> Wine</span>
+              <span><i style={{borderColor:"var(--cider)"}}/> Cider</span>
+              <span><i style={{borderColor:"var(--beer)"}}/> Beer</span>
+              <span><i style={{borderColor:"#3F7A52"}}/> Sights</span>
+              <span>Pin color = primary beverage</span>
+            </div>
+          </div>
+          <div className="lee-planning-column">
+            {controlsPanel}
+            {intentPanel}
+            <aside id="plan" aria-label="Your tasting day"></aside>
+          </div>
         </div>
-        <div className="grp adv-phone"><label>Tasting</label><div id="bevChips" className="chips"></div></div>
-        <div className="grp grow adv"><label>Styles (optional, pick any)</label><div id="styleCloud" className="chips style-cloud"></div></div>
-        <div className="grp adv-phone"><label>Add sights</label><div id="sightChips" className="chips"></div></div>
-        <div className="grp adv-phone"><label>Area</label><div id="areaChips" className="chips"></div></div>
-        <div className="grp adv"><label htmlFor="doneByInput">Done by</label><input type="time" id="doneByInput" /></div>
-        <div className="grp small adv"><label htmlFor="stopsInput">Suggest size</label><input type="number" id="stopsInput" min="2" max="6" defaultValue="3" /></div>
-        <div className="grp adv"><label>Pace</label><div id="paceChips" className="chips"></div></div>
-        <div className="grp check adv"><label><input type="checkbox" id="ddToggle" /> I have a designated driver</label></div>
-        <button type="button" id="moreToggle" className="more-toggle" aria-expanded="false">More filters</button>
-      </section>
-      {preset.analyticsContext === "leelanau_map" && <section className="lee-cluster-desk" aria-label="Explore by village">
-        <div className="lee-cluster-heading"><strong>Explore by village</strong><span>Choose an area, not a fixed tour.</span></div>
-        <div id="leeClusters" className="lee-cluster-tabs" role="group" aria-label="Planning area">
-          <button type="button" data-cluster="all" aria-pressed="true">All peninsula</button>
-          {CLUSTERS.map(c=><button type="button" key={c.id} data-cluster={c.id} aria-pressed="false"><span>{c.name}</span><small>{clusterInventory(venuesData,c.id).total} stops</small></button>)}
-        </div>
-        <p id="leeClusterInfo" role="status">Choose a village to narrow the map and suggestions.</p>
-        <p id="leeTileStatus" role="status" hidden>Background map temporarily unavailable. Use the stop list to keep planning.</p>
-      </section>}
-      <main id="main">
+      ) : (
+        <>
+          {intentPanel}
+          {controlsPanel}
+          <main id="main">
         <div id="map" aria-label="Interactive tasting and sightseeing map"></div>
         <aside id="plan"></aside>
       </main>
+        </>
+      )}
     </>
   );
 }
