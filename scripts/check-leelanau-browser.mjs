@@ -14,6 +14,7 @@ const browser=await chromium.launch({headless:true});
 const facts=[];
 const sizes=[[360,800],[390,844],[768,1024],[1280,800],[1440,900]];
 const errors=[];
+const liveAssetFailures=[];
 async function open(width,height,{offline=false,url=base}={}){
  const ctx=await browser.newContext({viewport:{width,height},timezoneId:"America/Detroit"});
  const p=await ctx.newPage();
@@ -39,11 +40,15 @@ try{
    await p.screenshot({path:out+"/candidate-"+width+".png",animations:"disabled"});
    await p.locator("#map").scrollIntoViewIfNeeded();
    await p.screenshot({path:out+"/candidate-map-"+width+".png",animations:"disabled"});
-   assert.ok(state.mapWidth>200&&state.mapHeight>=300,"map unusable "+width);
+   assert.ok(state.mapWidth>200&&state.mapHeight>=300&&state.mapHeight<=height,"map unusable "+width);
+   assert.ok(state.mapTop<height*.72,"map starts too late "+width);
+   if(!state.photo||state.tiles===0) liveAssetFailures.push({width,photo:state.photo,tiles:state.tiles});
    assert.equal(state.horizontalOverflow,false,"horizontal overflow "+width);
    await ctx.close();
  }
  const {ctx,p}=await open(390,844,{offline:true});
+ const events=()=>p.evaluate(()=>Array.from(window.dataLayer||[],a=>Array.from(a)).filter(a=>a[0]==="event"&&String(a[1]).startsWith("wine_")));
+ await p.waitForFunction(()=>Array.from(window.dataLayer||[],a=>Array.from(a)).some(a=>a[0]==="event"&&a[1]==="wine_landing_viewed"),{},{timeout:10000});
  await p.locator("#dateInput").fill("2026-12-12");
  await p.locator("#timeInput").fill("11:00");
  await p.locator("#originSelect").selectOption("Suttons Bay");
@@ -74,7 +79,13 @@ try{
  await p.locator("#savePlanBtn").click();
  assert.match(await p.locator("#savePlanBtn").innerText(),/Saved/);
  await p.screenshot({path:out+"/mixed-fallback.png",animations:"disabled"});
- facts.push({mode:"route_fallback_fixture",rows});
+ const emitted=await events();
+ const built=emitted.find(a=>a[1]==="wine_itinerary_built");
+ assert.ok(built,"completed explicit itinerary event missing");
+ assert.equal(built[2].context,"leelanau_map");
+ assert.equal(built[2].stop_count,rows.length);
+ for(const a of emitted) assert.ok(Object.keys(a[2]||{}).every(k=>["context","cluster","intent","route_mode","stop_count","conflict_count"].includes(k)),"unexpected event parameter");
+ facts.push({mode:"route_fallback_fixture",rows,analyticsEvents:emitted.map(a=>a[1])});
  await p.locator("#backBtn").click();
  await p.locator("#moreToggle").click();
  await p.locator("#doneByInput").fill("11:05");
@@ -84,8 +95,9 @@ try{
  facts.push({mode:"impossible_finish_fixture",passed:true});
  await ctx.close();
  assert.deepEqual(errors,[],"uncaught browser errors");
+ assert.deepEqual(liveAssetFailures,[],"real photograph or map tile delivery failed");
 } finally{
- await fs.writeFile(out+"/evidence.json",JSON.stringify({facts,errors},null,2)+"\n");
- console.log("LEELANAU_BROWSER_EVIDENCE "+JSON.stringify({facts,errors}));
+ await fs.writeFile(out+"/evidence.json",JSON.stringify({facts,errors,liveAssetFailures},null,2)+"\n");
+ console.log("LEELANAU_BROWSER_EVIDENCE "+JSON.stringify({facts,errors,liveAssetFailures}));
  await browser.close();
 }
