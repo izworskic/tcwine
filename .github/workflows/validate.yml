@@ -46,6 +46,24 @@ jobs:
             sleep 1
           done
           node scripts/check-leelanau-browser.mjs
+      - name: Build frozen baseline and replay matched visitor journey
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          git worktree add --detach /tmp/tcwine-baseline "$BASE_SHA"
+          (cd /tmp/tcwine-baseline && npm ci && npm run build)
+          npm run start -- -p 8792 > /tmp/tcwine-candidate.log 2>&1 &
+          candidate=$!
+          (cd /tmp/tcwine-baseline && npm run start -- -p 8793) > /tmp/tcwine-baseline.log 2>&1 &
+          baseline=$!
+          trap 'kill "$candidate" "$baseline" 2>/dev/null || true' EXIT
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:8792/leelanau-peninsula-wine-trail >/dev/null && curl -fsS http://127.0.0.1:8793/leelanau-peninsula-wine-trail >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/check-leelanau-paired.mjs
       - name: Preserve browser acceptance evidence
         if: always()
         uses: actions/upload-artifact@v4
