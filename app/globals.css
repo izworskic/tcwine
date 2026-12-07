@@ -1871,3 +1871,26 @@ main.tc-page .morelinks{margin-top:40px;padding-top:14px;border-top:1px solid #d
 .ot-static li{margin:4px 0}
 @media(max-width:520px){.ot-row{flex-direction:column;gap:2px}.ot-when{text-align:left;align-items:flex-start}}
 .ot-box .ot-list{padding-left:0;margin-left:0}
+
+
+/* Leelanau regional landing: prioritize the existing planner over the directory. */
+main.tc-page.leelanau-page{max-width:1240px}
+.leelanau-page .leelanau-intro{margin:0 0 8px;max-width:64ch;color:var(--ink)}
+.leelanau-page .leelanau-map-guide{margin:0;color:var(--ink-soft);font-size:.9rem}
+.leelanau-page .planner-shell-embedded{margin-top:14px}
+.leelanau-page .planner-shell-embedded #controls.hide-adv .grp:has(> #bevChips){display:flex}
+.leelanau-page #bevChips .chip{min-height:44px}
+.leelanau-page #bevChips .chip:focus-visible{outline:2px solid var(--bay);outline-offset:2px}
+.leelanau-page .leelanau-editorial{max-width:880px;margin-inline:auto}
+.leelanau-inventory{display:flex;flex-wrap:wrap;gap:8px 22px;padding:10px 0 14px;border-bottom:1px solid var(--line);color:var(--ink-soft);font-size:.9rem}
+.leelanau-inventory strong{color:var(--ink)}
+@media (min-width:861px){
+  .leelanau-page .planner-shell-embedded{height: min(820px,88vh);min-height:680px}
+  .leelanau-page .planner-shell-embedded #plan{width:clamp(300px,35%,400px)}
+}
+@media (max-width:860px){
+  .leelanau-page .planner-shell-embedded #controls{gap:8px 12px}
+  .leelanau-page #bevChips{gap:5px}
+  .leelanau-page .planner-shell-embedded #plan{max-height:none;overflow:visible}
+  .leelanau-page .planner-shell-embedded #map{flex:none;width:100%;height:48vh;min-height:330px}
+}
