@@ -82,3 +82,27 @@ if(!mix.ids.includes("cider")||!mix.ids.includes("beer")) throw new Error("mixed
 const hop=venues.find(v=>v.id==="hop-lot"),farm=venues.find(v=>v.id==="farm-club");
 if(hop.dogFriendly!==false||!hop.hours.Wednesday.closed||!hop.beverages.includes("cider")||farm.area!=="leelanau"||farm.hours.Tuesday.open!=="12:00"||farm.dogFriendly!==false) throw new Error("operator evidence regression");
 console.log("Leelanau regional intent stress scenarios: "+regionalRuns+"; synthetic beverage-diversity and operator-policy checks passed.");
+
+const {CLUSTERS,inCluster,clusterInventory}=await import("../lib/leelanau-clusters.mjs");
+const pois=JSON.parse(fs.readFileSync(new URL("../data/pois.json",import.meta.url)));
+if(CLUSTERS.length!==5||new Set(CLUSTERS.map(c=>c.id)).size!==5) throw new Error("cluster count");
+if(Math.abs(origins["Lake Leelanau"].lat-44.98083)>0.0001||Math.abs(origins["Lake Leelanau"].lng+85.71509)>0.0001) throw new Error("Lake Leelanau village origin regression");
+for(const v of [...venues,...pois].filter(v=>v.area==="leelanau")){
+  if(!CLUSTERS.some(c=>inCluster(v,c.id))) throw new Error("unassigned regional record "+v.id);
+}
+let clusterRuns=0;
+for(const c of CLUSTERS){
+  const tally=clusterInventory(venues,c.id), subset=venues.filter(v=>inCluster(v,c.id));
+  if(tally.total!==subset.length||tally.total===0||!origins[c.anchor]) throw new Error("invalid inventory/anchor "+c.id);
+  for(const b of ["wine","cider","beer","spirits"]) if(tally[b]!==subset.filter(v=>v.beverages.includes(b)).length) throw new Error("incorrect category count "+c.id+" "+b);
+  if(venues.filter(v=>v.area!=="leelanau").some(v=>inCluster(v,c.id))) throw new Error("cross-area leak "+c.id);
+  for(const date of ["2026-12-09","2026-12-12","2027-06-05"]) for(const intent of LEELANAU_INTENTS) for(const startMin of [660,840,960]){
+    const bs=intent.beverages||["wine"],origin=origins[c.anchor];
+    const pool=subset.filter(v=>v.beverages.some(b=>bs.includes(b))&&passesNeeds(v,intent.must||{})&&windowFor(v,date));
+    const p=pickStops({pool,windowFor:v=>windowFor(v,date),legMin,origin,startMin,finishMin:1080,n:intent.n,area:"leelanau",bonus:intent.bonus,wineOnly:!intent.beverages,diversify:!!intent.diversify,desiredBeverages:bs,returnByFinish:true});
+    let clock=startMin,cur=origin;
+    for(const id of p.ids){const v=pool.find(v=>v.id===id);if(!v)throw new Error("cluster escape "+id);const w=windowFor(v,date);clock=Math.max(clock+legMin(cur,v),w.open)+(v.dwellMinutes||45);cur=v;if(clock>w.close-15||clock+legMin(cur,origin)>1080)throw new Error("cluster timing failure "+id);}
+    clusterRuns++;
+  }
+}
+console.log("Leelanau geographic catchments: "+clusterRuns+" scenario checks; inventory, source scope and corrected village origin.");
