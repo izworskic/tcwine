@@ -1,7 +1,7 @@
 // Sweeps every "kind of day" intent across dates, start times and origins and asserts the picker's
 // invariants. Mirrors the planner's own window/drive helpers (components/Planner.js).
 import fs from "node:fs";
-import { INTENTS, pickStops, passesNeeds, ceil15 } from "../lib/wine-intents.mjs";
+import { INTENTS, LEELANAU_INTENTS, intentsFor, pickStops, passesNeeds, ceil15 } from "../lib/wine-intents.mjs";
 
 const venues = JSON.parse(fs.readFileSync(new URL("../data/venues.json", import.meta.url)));
 const origins = JSON.parse(fs.readFileSync(new URL("../data/origins.json", import.meta.url)));
@@ -57,3 +57,28 @@ if (ceil15(601) !== 615 || ceil15(600) !== 600) failures.push("ceil15 broken");
 if (failures.length) { console.error(failures.slice(0, 15).join("\n")); console.error(`${failures.length} invariant failures in ${runs} runs`); process.exit(1); }
 const line = Object.entries(stats).map(([k, s]) => `${k} ${Math.round((100 * s.full) / s.runs)}% full`).join(", ");
 console.log(`Wine intents: ${runs} picks across 7 dates x ${Object.keys(origins).length} origins x ${starts.length} starts held every invariant. Full-size days: ${line}.`);
+
+if (intentsFor("leelanau_map") !== LEELANAU_INTENTS || intentsFor("winery_map_home") !== INTENTS) throw new Error("regional intent scope leaked");
+const regional = venues.filter(v=>v.area==="leelanau");
+let regionalRuns=0;
+for(const intent of LEELANAU_INTENTS) for(const date of ["2026-12-07","2026-12-09","2026-12-12","2027-06-05"]) for(const origin of Object.values(origins)) for(const startMin of [660,780,960]){
+  const beverages=intent.beverages||["wine"];
+  const pool=regional.filter(v=>v.beverages.some(b=>beverages.includes(b)) && passesNeeds(v,intent.must||{}) && windowFor(v,date));
+  const picked=pickStops({pool,windowFor:v=>windowFor(v,date),legMin,origin,startMin,finishMin:1080,n:intent.n,area:intent.area,bonus:intent.bonus,wineOnly:!intent.beverages,diversify:!!intent.diversify,desiredBeverages:beverages,returnByFinish:true});
+  let clock=startMin,cur=origin;
+  for(const id of picked.ids){
+    const v=regional.find(x=>x.id===id),w=windowFor(v,date);
+    if(!v||!w||!pool.includes(v)) throw new Error("regional venue escaped filters");
+    clock=Math.max(clock+legMin(cur,v),w.open)+(v.dwellMinutes||45);cur=v;
+    if(clock>w.close-15 || clock+legMin(cur,origin)>1080) throw new Error("regional route violates return or closing window");
+  }
+  if(new Set(picked.ids).size!==picked.ids.length) throw new Error("duplicate regional stop");
+  regionalRuns++;
+}
+const fixture=(id,beverages,rating)=>({id,area:"leelanau",category:"winery",beverages,tags:[],rating,dwellMinutes:30});
+const sample=[fixture("wine-a",["wine"],5),fixture("wine-b",["wine"],5),fixture("cider",["cider"],4),fixture("beer",["beer"],4)];
+const mix=pickStops({pool:sample,windowFor:()=>({open:600,close:1080}),legMin:()=>0,origin:{},startMin:660,finishMin:1080,n:3,area:"leelanau",diversify:true,desiredBeverages:["wine","cider","beer"],returnByFinish:true});
+if(!mix.ids.includes("cider")||!mix.ids.includes("beer")) throw new Error("mixed day failed to diversify equal-distance choices");
+const hop=venues.find(v=>v.id==="hop-lot"),farm=venues.find(v=>v.id==="farm-club");
+if(hop.dogFriendly!==false||!hop.hours.Wednesday.closed||!hop.beverages.includes("cider")||farm.area!=="leelanau"||farm.hours.Tuesday.open!=="12:00"||farm.dogFriendly!==false) throw new Error("operator evidence regression");
+console.log("Leelanau regional intent stress scenarios: "+regionalRuns+"; synthetic beverage-diversity and operator-policy checks passed.");
