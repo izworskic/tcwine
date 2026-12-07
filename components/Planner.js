@@ -8,6 +8,7 @@ import originsData from "@/data/origins.json";
 import shuttleData from "@/data/shuttle.json";
 import { trackWineEvent } from "@/lib/wine-analytics";
 import { intentsFor, intentById, pickStops, passesNeeds, ceil15, VIEW_WATER } from "@/lib/wine-intents.mjs";
+import { CLUSTERS, clusterById, inCluster, clusterInventory } from "@/lib/leelanau-clusters.mjs";
 import { PHOTOS, photoThumb } from "@/lib/regional-photos";
 import {
   buildWinePlanHash,
@@ -119,6 +120,7 @@ export default function Planner({
       : null;
 
     let routeGeneration = 0;
+    let activeCluster = "all";
     function currentWinePlan(){
       return normalizeWinePlan({
         origin: state.origin,
@@ -151,7 +153,7 @@ export default function Planner({
       state.selected = clean.selected.slice();
       state.mode = "choose";
       state.scheduled = null;
-      state.intent = null; state.auto = false; state.notice = ""; state.must = {dog:false,food:false,view:false}; state.userMust = {};
+      activeCluster = "all"; state.intent = null; state.auto = false; state.notice = ""; state.must = {dog:false,food:false,view:false}; state.userMust = {};
       routeGeneration++;
       return true;
     }
@@ -175,7 +177,14 @@ export default function Planner({
         origin:"Traverse City", beverages:["beer"], poiKinds:[],
         stops:["right-brain","earthen-ales","brewery-terra-firma"] },
     ].filter((s)=>!regionalLanding || s.id==="leelanau-beach");
+    function syncCluster(){
+      const c=clusterById(activeCluster), info=document.getElementById("leeClusterInfo");
+      const group=document.getElementById("leeClusters");
+      if(group) [...group.querySelectorAll("[data-cluster]")].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cluster===activeCluster)));
+      if(info) info.textContent=c ? c.tradeoff : "Choose a village to narrow the map and suggestions. Keep your starting point or change it separately.";
+    }
     function syncControlsFromState(){
+      syncCluster();
       const bc=document.getElementById("bevChips"); if(bc)[...bc.children].forEach((c)=>c.classList.toggle("chip-on", state.beverages.has(c.dataset.bev)));
       const ac=document.getElementById("areaChips"); if(ac)[...ac.children].forEach((c)=>c.classList.toggle("chip-on", c.dataset.area===state.area));
       const gc=document.getElementById("sightChips"); if(gc)[...gc.children].forEach((c)=>c.classList.toggle("chip-on", state.poiKinds.has(c.dataset.sight)));
@@ -298,7 +307,7 @@ export default function Planner({
     }
     function loadStarter(id){
       const p = STARTERS.find((s)=>s.id===id); if(!p) return;
-      state.intent=null; state.auto=false; state.notice=""; state.must={dog:false,food:false,view:false}; state.userMust={};
+      activeCluster="all"; state.intent=null; state.auto=false; state.notice=""; state.must={dog:false,food:false,view:false}; state.userMust={};
       trackWineEvent("wine_starter_loaded", { starter: p.id, context: analyticsContext });
       state.beverages = new Set(p.beverages||[]);
       state.poiKinds = new Set(p.poiKinds||[]);
@@ -315,6 +324,7 @@ export default function Planner({
       return VENUES.filter((v)=>{
         if(v.area==="outer") return false;
         if(state.area!=="any" && v.area!==state.area) return false;
+        if(regionalLanding && !inCluster(v,activeCluster)) return false;
         if(state.beverages.size && ![...v.beverages].some((b)=>state.beverages.has(b))) return false;
         if(state.styles.size && !v.tags.some((t)=>state.styles.has(t))) return false;
         if(!isOpen(v,day,state.date)) return false;
@@ -326,6 +336,7 @@ export default function Planner({
       const day=dayName(state.date);
       return POIS.filter((p)=>{
         if(state.area!=="any" && p.area!==state.area) return false;
+        if(regionalLanding && !inCluster(p,activeCluster)) return false;
         if(!state.poiKinds.has(p.kind)) return false;
         if(state.must.dog && p.dogFriendly!==true) return false;
         if(!isOpen(p,day,state.date)) return false;
@@ -409,6 +420,7 @@ export default function Planner({
       state.intent=id; state.auto=true; state.notice="";
       state.styles=new Set();
       state.area=intent.area||"any";
+      if(state.area!=="leelanau") activeCluster="all";
       state.beverages=new Set(intent.beverages||["wine"]);
       state.poiKinds=new Set(intent.sights||[]);
       state.must={dog:false,food:false,view:false,...state.userMust,...(intent.must||{})};
@@ -559,7 +571,7 @@ export default function Planner({
       state.suggestN = Math.min(6, Math.max(2, parseInt(document.getElementById("stopsInput").value||"3",10)));
     }
 
-    let map, dotsLayer, routeLayer, markerById = {};
+    let map, dotsLayer, routeLayer, clusterLabels, markerById = {};
     function initMap(){
       const initialView = state.area === "old-mission"
         ? { center:[44.94,-85.52], zoom:10 }
@@ -573,11 +585,19 @@ export default function Planner({
       const minimal = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
         { attribution: osmAttribution, maxZoom: 19, className: "map-tiles-minimal" });
       roads.addTo(map);
+      if(regionalLanding){
+        const status=document.getElementById("leeTileStatus");
+        roads.on("tileerror",()=>{if(status) status.hidden=false;});
+        roads.on("tileload",()=>{if(status) status.hidden=true;});
+        minimal.on("tileerror",()=>{if(status) status.hidden=false;});
+        minimal.on("tileload",()=>{if(status) status.hidden=true;});
+      }
       L.control.layers({ "Roads": roads, "Minimal": minimal }, null, { position:"topright" }).addTo(map);
       L.polyline([[45.0,-86.10],[45.0,-85.38]],{color:"#23241F",weight:1,opacity:0.28,dashArray:"2 6",interactive:false}).addTo(map);
       L.marker([45.0,-85.40],{interactive:false,icon:L.divIcon({className:"par-label",html:"45th parallel",iconSize:[80,14]})}).addTo(map);
       dotsLayer = L.layerGroup().addTo(map);
       routeLayer = L.layerGroup().addTo(map);
+      clusterLabels = L.layerGroup().addTo(map);
       map.on("popupopen", (e)=>{ try{ const id=e.popup._source && e.popup._source._vid; if(id) flashRow(id); }catch(_){} });
       drawMap();
       setTimeout(() => { try { map.invalidateSize(); } catch (e) {} }, 60);
@@ -620,7 +640,7 @@ export default function Planner({
       return L.marker([v.lat,v.lng],{icon:L.divIcon({className:"num-pin draft"+(v.isPoi?" poi":""),html:`<span style="border-color:${accent(v)};color:${accent(v)}">${n}</span>`,iconSize:[26,26],iconAnchor:[13,13]})});
     }
     function drawMap(){
-      dotsLayer.clearLayers(); routeLayer.clearLayers(); markerById = {};
+      dotsLayer.clearLayers(); routeLayer.clearLayers(); clusterLabels.clearLayers(); markerById = {};
       const cand = candidates(); const candIds=new Set(cand.map((v)=>v.id)); const selSet=new Set(state.selected);
       const poiC = poiCandidates(); const poiIds=new Set(poiC.map((p)=>p.id));
       const latlngs=[];
@@ -675,6 +695,12 @@ export default function Planner({
         state.selected.filter((id)=>!fitIds.has(id)).forEach((id)=>{ const v=byId(id);
           const m=L.circleMarker([v.lat,v.lng],{radius:6,color:v.isPoi?POI_GREEN:"#9c958a",weight:2,fillColor:"#fff",fillOpacity:1,dashArray:"2 3"});
           m._baseR=6; m._baseW=2; m._vid=id; m.bindPopup(popupHtml(v,"Not in the timed day")); m.addTo(routeLayer); latlngs.push([v.lat,v.lng]); markerById[id]=m; });
+      }
+      if(regionalLanding && state.mode==="choose" && state.area==="leelanau"){
+        const scope=clusterById(activeCluster);
+        if(!scope && !state.selected.length){
+          CLUSTERS.forEach(c=>{const a=ORIGINS[c.anchor]; if(a){latlngs.push([a.lat,a.lng]);L.marker([a.lat,a.lng],{interactive:false,keyboard:false,icon:L.divIcon({className:"lee-town-label",html:c.anchor,iconSize:[100,18],iconAnchor:[50,-8]})}).addTo(clusterLabels);}});
+        } else if(scope && !state.selected.length){const a=ORIGINS[scope.anchor];if(a)latlngs.push([a.lat,a.lng]);}
       }
       if(latlngs.length){ try{ map.fitBounds(L.latLngBounds(latlngs),{padding:[45,45],maxZoom:12}); }catch(e){} }
     }
@@ -899,7 +925,7 @@ export default function Planner({
         if(state.styles.has(s)){ state.styles.delete(s); e.target.classList.remove("chip-on"); } else { state.styles.add(s); e.target.classList.add("chip-on"); } refreshChoose(); };
       document.getElementById("sightChips").onclick=(e)=>{ const k=e.target.dataset.sight; if(!k) return;
         if(state.poiKinds.has(k)){ state.poiKinds.delete(k); e.target.classList.remove("chip-on"); } else { state.poiKinds.add(k); e.target.classList.add("chip-on"); } refreshChoose(); };
-      document.getElementById("areaChips").onclick=(e)=>{ const a=e.target.dataset.area; if(!a) return; state.area=a;
+      document.getElementById("areaChips").onclick=(e)=>{ const a=e.target.dataset.area; if(!a) return; state.area=a; if(a!=="leelanau") activeCluster="all"; syncCluster();
         trackWineEvent("wine_filter_changed", { context: analyticsContext, filter: "area", value: a, action: "set" });
         [...e.currentTarget.children].forEach((c)=>c.classList.toggle("chip-on",c.dataset.area===a)); refreshChoose(); };
       document.getElementById("paceChips").onclick=(e)=>{ const p=e.target.dataset.pace; if(!p) return; state.pace=p;
@@ -910,6 +936,13 @@ export default function Planner({
       document.getElementById("doneByInput").onchange=(e)=>{ state.doneBy=e.target.value; if(state.mode==="day") buildDay(); };
       document.getElementById("ddToggle").onchange=()=>{ if(state.mode==="day") renderDay(); };
       document.getElementById("stopsInput").onchange=(e)=>{ state.suggestN=Math.min(6,Math.max(2,parseInt(e.target.value||"3",10))); if(state.mode==="choose") renderPanel(); };
+      const clusterGroup=document.getElementById("leeClusters");
+      if(clusterGroup) clusterGroup.onclick=(e)=>{const b=e.target.closest("[data-cluster]");if(!b)return;const id=b.dataset.cluster;if(id!=="all"&&!clusterById(id))return;
+        if(id===activeCluster && state.area==="leelanau")return;
+        routeGeneration++;activeCluster=id;state.area="leelanau";state.auto=false;state.intent=null;state.must={dog:false,food:false,view:false};state.userMust={};state.mode="choose";state.scheduled=null;state.notice="";
+        syncControlsFromState();renderPanel();drawMap();
+        trackWineEvent("wine_cluster_selected",{context:analyticsContext,cluster:id});
+      };
       const ich=document.getElementById("intentChips"); if(ich) ich.onclick=(e)=>{ const b=e.target.closest("[data-intent]"); if(b) applyIntent(b.dataset.intent); };
       const nch=document.getElementById("needChips"); if(nch) nch.onclick=(e)=>{ const b=e.target.closest("[data-need]"); if(b) toggleNeed(b.dataset.need); };
       const moreToggle=document.getElementById("moreToggle");
@@ -1032,8 +1065,17 @@ export default function Planner({
         <div className="grp check adv"><label><input type="checkbox" id="ddToggle" /> I have a designated driver</label></div>
         <button type="button" id="moreToggle" className="more-toggle" aria-expanded="false">More filters</button>
       </section>
+      {preset.analyticsContext === "leelanau_map" && <section className="lee-cluster-desk" aria-label="Explore by village">
+        <div className="lee-cluster-heading"><strong>Explore by village</strong><span>Choose an area, not a fixed tour.</span></div>
+        <div id="leeClusters" className="lee-cluster-tabs" role="group" aria-label="Planning area">
+          <button type="button" data-cluster="all" aria-pressed="true">All peninsula</button>
+          {CLUSTERS.map(c=><button type="button" key={c.id} data-cluster={c.id} aria-pressed="false"><span>{c.name}</span><small>{clusterInventory(venuesData,c.id).total} stops</small></button>)}
+        </div>
+        <p id="leeClusterInfo" role="status">Choose a village to narrow the map and suggestions.</p>
+        <p id="leeTileStatus" role="status" hidden>Background map temporarily unavailable. Use the stop list to keep planning.</p>
+      </section>}
       <main id="main">
-        <div id="map"></div>
+        <div id="map" aria-label="Interactive tasting and sightseeing map"></div>
         <aside id="plan"></aside>
       </main>
     </>
