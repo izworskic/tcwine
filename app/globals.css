@@ -1970,3 +1970,9 @@ main.tc-page.leelanau-page{max-width:1240px}
  .leelanau-page .lee-planning-column .intent-chips{grid-template-columns:1fr 1fr}
  .lee-map-key span:last-child{margin-left:0}
 }
+
+.leelanau-page .lee-plan-heading{padding:10px 14px 8px;border-bottom:1px solid var(--line);background:#fffdf8}
+.leelanau-page .lee-plan-heading h2{margin:0;color:var(--lee-ink);font-size:1.2rem;line-height:1.3}
+.leelanau-page .lee-plan-heading p{margin:3px 0 0;font-size:.79rem;line-height:1.35}
+.leelanau-page .lee-planning-column .my-wine-day-shell{padding:6px 12px}
+.leelanau-page .lee-cluster-desk{border-top:0}
