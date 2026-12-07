@@ -32,13 +32,6 @@ jobs:
       - name: Build production output
         run: npm run build
 
-      - name: Acquire public-domain Leelanau photograph (one-time asset intake)
-        if: github.event_name == 'pull_request'
-        continue-on-error: true
-        run: |
-          curl -fL --retry 2 --max-time 35 -A 'TCWinePhotoIntake/1.0 (https://tcwine.chrisizworski.com)' 'https://upload.wikimedia.org/wikipedia/commons/b/ba/Leelanau_vineyard.jpg' -o /tmp/lee-source.jpg
-          ffmpeg -hide_banner -loglevel error -y -i /tmp/lee-source.jpg -vf 'scale=960:-1' -q:v 5 -frames:v 1 /tmp/lee-asset.jpg
-          python3 -c 'import base64,pathlib; data=base64.b64encode(pathlib.Path("/tmp/lee-asset.jpg").read_bytes()).decode(); print("LEE_PHOTO_LENGTH="+str(len(data))); [print("LEE_PHOTO_CHUNK="+data[i:i+1000]) for i in range(0,len(data),1000)]'
       - name: Install browser acceptance runner
         run: |
           npm install --no-save --package-lock=false playwright@1.51.1
@@ -61,3 +54,28 @@ jobs:
           path: artifacts/leelanau-browser/
           if-no-files-found: ignore
           retention-days: 7
+
+  photo-intake:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Resize the public-domain source photo once
+        run: |
+          curl -fL --retry 2 --max-time 35 -A 'TCWinePhotoIntake/1.0 (https://tcwine.chrisizworski.com)' 'https://upload.wikimedia.org/wikipedia/commons/b/ba/Leelanau_vineyard.jpg' -o /tmp/lee-source.jpg
+          python3 -m pip install --target /tmp/lee-pil 'pillow==11.3.0'
+          PYTHONPATH=/tmp/lee-pil python3 - <<'PY'
+          import base64, pathlib, hashlib
+          from PIL import Image, ImageOps
+          source = pathlib.Path("/tmp/lee-source.jpg")
+          with Image.open(source) as im:
+              assert im.size == (2032,1524), im.size
+              im = ImageOps.exif_transpose(im).convert("RGB")
+              im.thumbnail((960,960), Image.Resampling.LANCZOS)
+              im.save("/tmp/lee-asset.jpg", "JPEG", quality=75, optimize=True)
+          data=base64.b64encode(pathlib.Path("/tmp/lee-asset.jpg").read_bytes()).decode()
+          print("LEE_PHOTO_SOURCE_SHA256="+hashlib.sha256(source.read_bytes()).hexdigest())
+          print("LEE_PHOTO_LENGTH="+str(len(data)))
+          for i in range(0,len(data),1000):
+              print("LEE_PHOTO_CHUNK="+data[i:i+1000])
+          PY
