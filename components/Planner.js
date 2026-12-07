@@ -513,8 +513,8 @@ export default function Planner({
         let drive;
         if(legDur){ pending += Math.round(legDur[i]); drive = pending; }
         else { drive = legMin(prev, coords(id)); }
-        if(!lunchDone && clock>=12*60+30 && fits.length){ lunch={time:clock, beforeId:id}; clock+=45; lunchDone=true; }
-        let arrive = clock + drive;
+        const breakDue=!lunchDone && clock>=12*60+30 && fits.length;
+        let arrive = clock + (breakDue?45:0) + drive;
         const w = windowFor(v,day,state.date);
         if(!w){ conflicts.push({id,reason:"closed that day"}); continue; }
         if(arrive < w.open) arrive = w.open;
@@ -522,13 +522,14 @@ export default function Planner({
         if(arrive >= w.close || arrive+dwell > w.close-(v.isPoi?5:15)){ conflicts.push({id,reason:`closes ${pretty(w.close)}`}); continue; }
         const depart = arrive + dwell;
         if(budget && depart > budget){ overflow.push({id, arrive, depart}); continue; }
+        if(breakDue){lunch={time:clock,beforeId:id};lunchDone=true;}
         fits.push({id, drive, arrive, depart, callAhead:w.callAhead, close:w.close, isPoi:!!v.isPoi});
         clock = depart; prev = coords(id); if(legDur) pending=0;
       }
       let returnLeg;
       if(legDur){ returnLeg = fits.length ? (pending + Math.round(legDur[order.length])) : 0; }
       else { returnLeg = fits.length ? legMin(prev, originPt()) : 0; }
-      const driveTotal = fits.reduce((s,x)=>s+x.drive,0);
+      const driveTotal = fits.reduce((s,x)=>s+x.drive,0)+(regionalLanding?returnLeg:0);
       const tasteTotal = fits.filter((x)=>!x.isPoi).reduce((s,x)=>s+(x.depart-x.arrive),0);
       const sightTotal = fits.filter((x)=>x.isPoi).reduce((s,x)=>s+(x.depart-x.arrive),0);
       const endTime = fits.length ? fits[fits.length-1].depart : clock;
@@ -548,7 +549,25 @@ export default function Planner({
         legDur = route.legs.map((l)=>l.durationMin);
         geometry = route.geometry;
       }
-      state.scheduled = schedule(ordered, legDur);
+      let scheduled = schedule(ordered, legDur);
+      // A polyline through rejected stops is not the timed itinerary.
+      if(regionalLanding){
+        const droppedConflicts=[...scheduled.conflicts], droppedOverflow=[...scheduled.overflow];
+        let fitting=scheduled.fits.map(x=>x.id);
+        if(state.doneBy && scheduled.endTime+scheduled.returnLeg>toMin(state.doneBy) && fitting.length){
+          droppedOverflow.push({id:fitting.pop()});
+        }
+        if(fitting.length!==ordered.length){
+          geometry=null; scheduled=schedule(fitting,null);
+          while(state.doneBy && scheduled.fits.length && scheduled.endTime+scheduled.returnLeg>toMin(state.doneBy)){
+            fitting=scheduled.fits.map(x=>x.id);droppedOverflow.push({id:fitting.pop()});scheduled=schedule(fitting,null);
+          }
+          const unique=(rows)=>[...new Map(rows.map(x=>[x.id,x])).values()];
+          scheduled.conflicts=unique([...droppedConflicts,...scheduled.conflicts]);
+          scheduled.overflow=unique([...droppedOverflow,...scheduled.overflow]);
+        }
+      }
+      state.scheduled = scheduled;
       state.scheduled.geometry = geometry;
       state.scheduled.routed = !!geometry;
       const builtPlan=currentWinePlan();
@@ -734,7 +753,7 @@ export default function Planner({
     function candRow(v, sel){
       if(v.isPoi){
         const fee = v.fee ? ` · ${v.fee}` : "";
-        return `<div class="cand ${sel?'sel':''}" data-toggle="${v.id}"><span class="box poi">${sel?"✓":""}</span>
+        return `<div class="cand ${sel?'sel':''}" data-toggle="${v.id}" role="button" tabindex="0" aria-pressed="${sel}"><span class="box poi">${sel?"✓":""}</span>
           <span class="cand-body"><span class="cand-name">${v.name}</span>
           <span class="cand-sub"><span class="kindtag">${POI_KIND_LABEL[v.kind]}</span> ${v.town} · about ${v.dwellMinutes} min${fee}</span>
           <span class="cand-note">${v.note}</span></span></div>`;
@@ -743,7 +762,7 @@ export default function Planner({
       const hrs = v.needsHours ? "call ahead" : `closes ${pretty(w.close)}`;
       const trailTag = v.officialTrail ? '<span class="tag official">Official trail</span>' : "";
       const tags = v.tags.map((t)=>`<span class="tag ${state.styles.has(t)?'match':''}">${prettyTag(t)}</span>`).slice(0,4).join("");
-      return `<div class="cand ${sel?'sel':''}" data-toggle="${v.id}"><span class="box">${sel?"✓":""}</span>
+      return `<div class="cand ${sel?'sel':''}" data-toggle="${v.id}" role="button" tabindex="0" aria-pressed="${sel}"><span class="box">${sel?"✓":""}</span>
         <span class="cand-body"><span class="cand-name">${v.name}</span>
         <span class="cand-sub">${v.town} · ${v.beverages.map((b)=>`<span class="bev bev-${b}">${BEV_LABEL[b]}</span>`).join("")} · ${hrs}</span>
         <span class="cand-tags">${trailTag}${tags}</span></span></div>`;
@@ -754,7 +773,7 @@ export default function Planner({
       const ord = draftOrder(); const est = state.selected.length>=2 ? draftDriveMin(ord) : 0;
       let html = planExtras() + `<div class="choose-head"><h2>Choose your stops</h2>
         <p>Tap a pin to see what it is and add it. As you pick, a draft loop is drawn so your stops line up with a route. Then build it and we time everything against real hours.</p></div>`;
-      if(!state.selected.length){
+      if(!state.selected.length && !regionalLanding){
         html += `<div class="starters"><div class="starters-h">New to the area? Start with a day, then make it your own.</div>`;
         STARTERS.forEach((s)=>{ html += `<button class="starter" data-starter="${s.id}">
           <span class="starter-title">${s.title}</span>
@@ -812,7 +831,7 @@ export default function Planner({
         <div class="sum-sub">Start ${pretty(toMin(state.start))} from ${state.origin} · back by about ${pretty(homeBy)}${nSights?` · ${nSights} stop${nSights>1?'s':''} on foot`:""}${s.routed?"":" · drive times estimated"}</div>
       </div>`;
       const activeIntent = intentById(state.intent);
-      if(regionalLanding && activeIntent?.diversify){
+      if(regionalLanding && (activeIntent?.diversify || state.beverages.size>1)){
         const covered = new Set(s.fits.flatMap((x)=>byId(x.id)?.beverages||[]));
         const missing = [...state.beverages].filter((b)=>!covered.has(b));
         if(missing.length) html += `<p class="note" role="status">This route does not include ${missing.map((b)=>BEV_LABEL[b]).join(", ")}. Try another date, more time, or different stops.</p>`;
@@ -820,7 +839,7 @@ export default function Planner({
       html += responsibleNote(s, nDrinks, nSights);
       html += `<ol class="stops">`;
       s.fits.forEach((x,i)=>{ const v=byId(x.id);
-        if(s.lunch && s.lunch.beforeId===x.id) html += `<li class="lunch"><span>Lunch / food stop</span><span class="lunch-time">around ${pretty(s.lunch.time)}</span></li>`;
+        if(s.lunch && s.lunch.beforeId===x.id) html += `<li class="lunch"><span>${regionalLanding?"Meal break · choose a restaurant":"Lunch / food stop"}</span><span class="lunch-time">around ${pretty(s.lunch.time)}</span></li>`;
         html += `<li class="leg">${x.drive} min drive</li>`;
         if(v.isPoi){
           html += `<li class="stop poi" data-row="${v.id}">
@@ -871,11 +890,12 @@ export default function Planner({
     }
     function responsibleNote(s, nDrinks, nSights){
       const wt = s.fits.filter((x)=>!x.isPoi).reduce((a,x)=>{ const v=byId(x.id); return a+(v.category==="brewery"?1.3:(v.category==="distillery"?1.4:1.0)); },0);
+      if(regionalLanding) return `<div class="note ${state.dd?"calm":"soft"}">${state.dd?"Designated driver set.":"Arrange a sober driver before tasting."} ${s.lunch?"A meal break is reserved, but no kitchen or table is confirmed.":"No meal break is reserved; plan food separately."} Pace tastings and drink water.</div>`;
       if(state.dd) return `<div class="note calm">Designated driver set. A midday food break is built in${nSights?" and you've got a stop on foot":""}. Enjoy the day.</div>`;
       if(nDrinks>=4 || wt>=4) return `<div class="note">A full day. ${nSights?"Good call adding a stop on foot. ":""}A food stop is built in; keep water between stops and pace the pours. No driver yet? <a href="tel:${SHUTTLE.phone}">${SHUTTLE.name}</a> runs chauffeured tours.</div>`;
       return `<div class="note soft">A food stop is built in. ${nSights?"Nice mix of tasting and time outside.":"Pace yourself with water between stops."}</div>`;
     }
-    function gmapsLoop(s){ const o=`${originPt().lat},${originPt().lng}`; const pts=s.fits.map((x)=>`${coords(x.id).lat},${coords(x.id).lng}`); const dest=pts[pts.length-1]; const way=pts.slice(0,-1).map(encodeURIComponent).join("|");
+    function gmapsLoop(s){ const o=`${originPt().lat},${originPt().lng}`; const pts=s.fits.map((x)=>`${coords(x.id).lat},${coords(x.id).lng}`); const dest=regionalLanding?o:pts[pts.length-1]; const way=(regionalLanding?pts:pts.slice(0,-1)).map(encodeURIComponent).join("|");
       let u=`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}&destination=${encodeURIComponent(dest)}&travelmode=driving`; if(way) u+=`&waypoints=${way}`; return u; }
     function copyShare(){ const s=state.scheduled; if(!s) return; const lines=[`A day from ${state.origin}, ${dayName(state.date)}, start ${pretty(toMin(state.start))}`];
       s.fits.forEach((x,i)=>{ const v=byId(x.id); lines.push(`${i+1}. ${pretty(x.arrive)} ${v.name} (${v.isPoi?POI_KIND_LABEL[v.kind]:v.town})`); });
@@ -965,6 +985,7 @@ export default function Planner({
       if(t.id==="savePlanBtn") return saveCurrentWinePlan();
       if(t.id==="shareBtn") return copyShare();
       };
+      plan.onkeydown=(e)=>{const t=e.target.closest(".cand[role=button]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();toggleSelect(t.dataset.toggle);document.querySelector(`.cand[data-toggle="${t.dataset.toggle}"]`)?.focus();}};
       plan.onmouseover=(e)=>{ const r=e.target.closest("[data-toggle],[data-row],[data-locate]"); if(!r) return; emphasize(r.dataset.toggle||r.dataset.row||r.dataset.locate,true); };
       plan.onmouseout=(e)=>{ const r=e.target.closest("[data-toggle],[data-row],[data-locate]"); if(!r) return; emphasize(r.dataset.toggle||r.dataset.row||r.dataset.locate,false); };
       document.getElementById("map").onclick=(e)=>{ if(e.target.dataset && e.target.dataset.toggle) toggleSelect(e.target.dataset.toggle); };
@@ -1054,16 +1075,16 @@ export default function Planner({
       )}
       <section id="controls" className="hide-adv">
         <div className="trip-row" data-qgroup>
-        <div className="grp"><label>Starting from</label><select id="originSelect"></select></div>
-        <div className="grp"><label>Date</label><input type="date" id="dateInput" /></div>
-        <div className="grp"><label>Start time</label><input type="time" id="timeInput" /></div>
+        <div className="grp"><label htmlFor="originSelect">Starting from</label><select id="originSelect"></select></div>
+        <div className="grp"><label htmlFor="dateInput">Date</label><input type="date" id="dateInput" /></div>
+        <div className="grp"><label htmlFor="timeInput">Start time</label><input type="time" id="timeInput" /></div>
         </div>
         <div className="grp adv-phone"><label>Tasting</label><div id="bevChips" className="chips"></div></div>
         <div className="grp grow adv"><label>Styles (optional, pick any)</label><div id="styleCloud" className="chips style-cloud"></div></div>
         <div className="grp adv-phone"><label>Add sights</label><div id="sightChips" className="chips"></div></div>
         <div className="grp adv-phone"><label>Area</label><div id="areaChips" className="chips"></div></div>
-        <div className="grp adv"><label>Done by</label><input type="time" id="doneByInput" /></div>
-        <div className="grp small adv"><label>Suggest size</label><input type="number" id="stopsInput" min="2" max="6" defaultValue="3" /></div>
+        <div className="grp adv"><label htmlFor="doneByInput">Done by</label><input type="time" id="doneByInput" /></div>
+        <div className="grp small adv"><label htmlFor="stopsInput">Suggest size</label><input type="number" id="stopsInput" min="2" max="6" defaultValue="3" /></div>
         <div className="grp adv"><label>Pace</label><div id="paceChips" className="chips"></div></div>
         <div className="grp check adv"><label><input type="checkbox" id="ddToggle" /> I have a designated driver</label></div>
         <button type="button" id="moreToggle" className="more-toggle" aria-expanded="false">More filters</button>
