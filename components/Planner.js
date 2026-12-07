@@ -408,9 +408,9 @@ export default function Planner({
       state.selected=sel; state.auto=true;
       return sel.length>0;
     }
-    function reflow(){
+    function reflow(source="recalculated"){
       if(state.intent && state.auto){
-        if(rerunIntent()){ buildDay(); return; }
+        if(rerunIntent()){ buildDay(source); return; }
         routeGeneration++; state.scheduled=null; state.mode="choose"; state.notice="Nothing fits those choices on that day. Try another day, an earlier start, or fewer must-haves."; renderPanel(); drawMap(); return;
       }
       if(state.mode==="day") buildDay(); else { renderPanel(); drawMap(); }
@@ -434,7 +434,7 @@ export default function Planner({
       trackWineEvent("wine_intent_chosen",{ context:analyticsContext, intent:id });
       syncControlsFromState(); setHero(intent.photo);
       state.focusPlan=true;
-      reflow();
+      reflow("intent");
     }
     function focusPlan(){
       if(window.innerWidth>860) return;
@@ -536,7 +536,7 @@ export default function Planner({
       return { fits, conflicts, overflow, lunch, returnLeg, driveTotal, tasteTotal, sightTotal, endTime };
     }
 
-    async function buildDay(){
+    async function buildDay(source="recalculated"){
       readBuildControls();
       const request = ++routeGeneration;
       if(!state.selected.length) return;
@@ -580,6 +580,9 @@ export default function Planner({
         ...(regionalLanding ? {cluster:activeCluster,intent:state.intent} : {}),
         conflictCount: state.scheduled.conflicts.length + state.scheduled.overflow.length,
       });
+      if(regionalLanding && ["manual","intent"].includes(source) && state.scheduled.fits.length>=2 && (!state.doneBy || state.scheduled.endTime+state.scheduled.returnLeg<=toMin(state.doneBy))){
+        trackWineEvent("wine_itinerary_built",{context:analyticsContext,cluster:activeCluster,intent:state.intent,routeMode:geometry?"routed":"estimated",stopCount:state.scheduled.fits.length,conflictCount:state.scheduled.conflicts.length+state.scheduled.overflow.length});
+      }
       state.mode = "day"; renderPanel(); drawMap(); renderMyWineDay();
       if(state.focusPlan){ state.focusPlan=false; focusPlan(); }
     }
@@ -977,7 +980,7 @@ export default function Planner({
         if(t.dataset && t.dataset.remove) return removeAndRebuild(t.dataset.remove);
         if(t.dataset && t.dataset.toggle) return toggleSelect(t.dataset.toggle);
         if(t.dataset && t.dataset.locate) return locate(t.dataset.locate);
-        if(t.id==="buildBtn2") return buildDay();
+        if(t.id==="buildBtn2") return buildDay("manual");
         if(t.id==="suggestBtn") return suggest();
         if(t.id==="sightBtn") return addSightAlongWay();
         if(t.id==="backBtn"){ routeGeneration++; state.mode="choose"; renderPanel(); drawMap(); return; }
@@ -1068,9 +1071,17 @@ export default function Planner({
         <p id="leeClusterInfo" role="status">Choose a village to narrow the map and suggestions.</p>
         <p id="leeTileStatus" role="status" hidden>Background map temporarily unavailable. Use the stop list to keep planning.</p>
       </section>);
+  const savedPanel = (<section id="myWineDayShell" className="my-wine-day-shell" hidden aria-label="My Wine Day">
+        <div className="my-wine-day-bar">
+          <button type="button" id="resumeWineBtn" className="my-wine-resume" hidden>Resume last wine day</button>
+          <button type="button" id="myWineDayBtn" className="my-wine-toggle" aria-controls="myWineDayDrawer">My Wine Day</button>
+          <span>Saved on this device. Shared links reopen the exact plan.</span>
+        </div>
+        <div id="myWineDayDrawer" className="my-wine-day-drawer" hidden></div>
+      </section>);
   return (
     <>
-      <header className={embedded ? "planner-head embedded" : "planner-head has-hero"}>
+      {!isLeelanau && <header className={embedded ? "planner-head embedded" : "planner-head has-hero"}>
         {!embedded && (
           <>
             <img id="heroImg" className="hero-img" data-kind="oldMission" src={photoThumb(PHOTOS.oldMission)} alt={PHOTOS.oldMission.alt} decoding="async" fetchPriority="low" onError={(e) => { if (!e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = "1"; e.currentTarget.src = PHOTOS.oldMission.src; } }} />
@@ -1090,15 +1101,7 @@ export default function Planner({
             <em>Real-road routing · posted hours · no account</em>
           </div>
         )}
-      </header>
-      <section id="myWineDayShell" className="my-wine-day-shell" hidden aria-label="My Wine Day">
-        <div className="my-wine-day-bar">
-          <button type="button" id="resumeWineBtn" className="my-wine-resume" hidden>Resume last wine day</button>
-          <button type="button" id="myWineDayBtn" className="my-wine-toggle" aria-controls="myWineDayDrawer">My Wine Day</button>
-          <span>Saved on this device. Shared links reopen the exact plan.</span>
-        </div>
-        <div id="myWineDayDrawer" className="my-wine-day-drawer" hidden></div>
-      </section>
+      </header>}
       {isLeelanau ? (
         <div id="main" className="lee-workspace" aria-label="Leelanau map and day planner">
           <div className="lee-map-column">
@@ -1113,6 +1116,8 @@ export default function Planner({
             </div>
           </div>
           <div className="lee-planning-column">
+            <header className="lee-plan-heading"><h2>{title}</h2><p>{description}</p></header>
+            {savedPanel}
             {controlsPanel}
             {intentPanel}
             <aside id="plan" aria-label="Your tasting day"></aside>
@@ -1120,6 +1125,7 @@ export default function Planner({
         </div>
       ) : (
         <>
+          {savedPanel}
           {intentPanel}
           {controlsPanel}
           <main id="main">
