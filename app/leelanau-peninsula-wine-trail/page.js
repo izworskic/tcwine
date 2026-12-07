@@ -2,8 +2,9 @@ import Link from "next/link";
 import venues from "@/data/venues.json";
 import VenueHours from "@/components/VenueHours";
 import PlannerMount from "@/components/PlannerMount";
-import RegionalPhoto from "@/components/RegionalPhoto";
 import AuthorNote from "@/components/AuthorNote";
+import { CLUSTERS, clusterInventory } from "@/lib/leelanau-clusters.mjs";
+import { PHOTOS, photoThumb } from "@/lib/regional-photos";
 
 const LEE_SPAN = "Leelanau Peninsula is the larger region to the northwest, the little finger of the mitten, bounded by Lake Michigan on one side and the bay on the other. It was recognized as Michigan's second wine appellation in 1982 and its rooms are spread out among villages like Suttons Bay, Lake Leelanau, Leland, Omena, and Northport.";
 const allStops = venues.filter((v) => v.area === "leelanau");
@@ -35,9 +36,18 @@ const CRUMBS = {
 export default function Page() {
   return (
     <main className="tc-page leelanau-page">
-      <h1>Leelanau Peninsula Winery Map: {N} Wineries</h1>
-      <p className="leelanau-intro">Choose a village, find the wineries, cideries and breweries that suit your group, and turn your stops into a day on the peninsula.</p>
-      <p className="leelanau-map-guide"><strong>{N} wineries</strong> · {allStops.length} mapped tasting locations · Pick a date and starting town, then select stops on the map.</p>
+      <header className="lee-masthead">
+        <div className="lee-masthead-copy">
+          <p className="lee-eyebrow">Northern Michigan · Wine country</p>
+          <h1>Leelanau Peninsula Winery Map: {N} Wineries</h1>
+          <p className="leelanau-intro">Vineyard hills, orchard cider, harbor towns and the Lake Michigan shore. Choose a part of the peninsula, then build a day that fits.</p>
+          <p className="leelanau-map-guide"><strong>{allStops.length} tasting locations</strong> · Five village areas · Road routes and posted hours</p>
+        </div>
+        <figure className="lee-masthead-photo">
+          <img src={photoThumb(PHOTOS.leelanau,640)} alt={PHOTOS.leelanau.alt} width="640" height="300" decoding="async" />
+          <figcaption><a href={PHOTOS.leelanau.source}>Photo: {PHOTOS.leelanau.credit}</a> · <a href={PHOTOS.leelanau.licenseUrl}>{PHOTOS.leelanau.license}</a></figcaption>
+        </figure>
+      </header>
       <PlannerMount
         embedded
         preset={{ area: "leelanau", beverages: ["wine"], origin: "Suttons Bay", analyticsContext: "leelanau_map" }}
@@ -75,7 +85,16 @@ export default function Page() {
         <h2>A weekend lived, not just mapped</h2>
         <p>For one October weekend my wife and I used Lake Leelanau as our base, protected a Good Harbor sunset and chose MAWBY, Laurentide and Amoritas for very different reasons. <Link href="/leelanau-wine-weekend">Read the firsthand trip and the decisions that made it work →</Link></p>
       </section>
-      <RegionalPhoto kind="leelanau" />
+      <section className="lee-area-guide" aria-labelledby="lee-areas-title">
+        <p className="lee-eyebrow">Know the peninsula</p>
+        <h2 id="lee-areas-title">Five places to build your day around</h2>
+        <p>These are overlapping planning areas, not official wine-trail loops. Counts include mapped tasting locations, not a promise that they are open on your date.</p>
+        {CLUSTERS.map(c=>{const count=clusterInventory(venues,c.id);return <article key={c.id} className="lee-area-row">
+          <div><h3>{c.name}</h3><p>{c.theme}</p></div>
+          <div><p>{c.tradeoff}</p><small>{count.total} mapped tasting locations · {count.wine} wine · {count.cider} cider · {count.beer} beer</small></div>
+        </article>;})}
+        <p><a href="#leeClusters">Explore these areas on the map</a></p>
+      </section>
       <p>{LEE_SPAN}</p>
       {towns.map((t) => {
         const tl = list.filter((v) => v.town === t);
