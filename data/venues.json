@@ -4147,30 +4147,31 @@
     "lng": -85.6477381,
     "category": "brewery",
     "beverages": [
-      "beer"
+      "beer",
+      "cider",
+      "wine"
     ],
     "tags": [
       "ale",
       "lager"
     ],
     "dwellMinutes": 50,
-    "note": "Suttons Bay beer garden with fire pits, BBQ kitchen, live music, and winter igloos. The main brewery on the Leelanau side and family and dog friendly.",
+    "note": "Wooded Suttons Bay beer garden with a kitchen, fire pits and bookable winter igloos. Operator lists no pets, Wednesday closure and last call 20 minutes before closing.",
     "hours": {
       "Monday": {
         "open": "12:00",
-        "close": "21:00"
+        "close": "20:30"
       },
       "Tuesday": {
         "open": "12:00",
-        "close": "21:00"
+        "close": "20:30"
       },
       "Wednesday": {
-        "open": "12:00",
-        "close": "21:00"
+        "closed": true
       },
       "Thursday": {
         "open": "12:00",
-        "close": "21:00"
+        "close": "20:30"
       },
       "Friday": {
         "open": "12:00",
@@ -4188,7 +4189,6 @@
     "openDays": [
       "Monday",
       "Tuesday",
-      "Wednesday",
       "Thursday",
       "Friday",
       "Saturday",
@@ -4200,7 +4200,7 @@
     "mapsUrl": "https://www.google.com/maps/place/?q=place_id:ChIJNcPkirkrS00R0hL1qlVUsk8",
     "view": "garden",
     "food": "kitchen",
-    "dogFriendly": true,
+    "dogFriendly": false,
     "vibe": "beer garden",
     "rating": 4.6,
     "phone": "+1 231-866-4445",
@@ -4453,7 +4453,7 @@
   {
     "id": "farm-club",
     "name": "Farm Club: Restaurant, Farm Market & Brewery",
-    "area": "traverse-city",
+    "area": "leelanau",
     "town": "Traverse City",
     "lat": 44.8331931,
     "lng": -85.6898661,
@@ -4464,34 +4464,34 @@
     ],
     "tags": [],
     "dwellMinutes": 50,
-    "note": "Farm, market, restaurant, and brewery on Lake Leelanau Drive, on the route between TC and Leelanau. Clean, seasonal cooking and house beer and cider.",
+    "note": "Farm, market, restaurant and brewery on the southern Leelanau approach from Traverse City. Restaurant and brewery open later than the bakery; first come, first served, no pets.",
     "hours": {
       "Monday": {
         "closed": true
       },
       "Tuesday": {
-        "open": "08:00",
-        "close": "21:00"
+        "open": "12:00",
+        "close": "20:00"
       },
       "Wednesday": {
-        "open": "08:00",
-        "close": "21:00"
+        "open": "12:00",
+        "close": "20:00"
       },
       "Thursday": {
-        "open": "08:00",
-        "close": "21:00"
+        "open": "12:00",
+        "close": "20:00"
       },
       "Friday": {
-        "open": "08:00",
-        "close": "21:00"
+        "open": "12:00",
+        "close": "20:00"
       },
       "Saturday": {
-        "open": "08:00",
-        "close": "21:00"
+        "open": "12:00",
+        "close": "20:00"
       },
       "Sunday": {
-        "open": "08:00",
-        "close": "21:00"
+        "open": "12:00",
+        "close": "20:00"
       }
     },
     "openDays": [
@@ -4508,7 +4508,7 @@
     "mapsUrl": "https://www.google.com/maps/place/?q=place_id:ChIJx9w2ucApHogRDsNz7GdM83E",
     "view": "farm",
     "food": "kitchen",
-    "dogFriendly": null,
+    "dogFriendly": false,
     "vibe": "farm-to-table",
     "rating": 4.7,
     "phone": "+1 231-252-3079",
