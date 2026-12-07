@@ -1976,3 +1976,5 @@ main.tc-page.leelanau-page{max-width:1240px}
 .leelanau-page .lee-plan-heading p{margin:3px 0 0;font-size:.79rem;line-height:1.35}
 .leelanau-page .lee-planning-column .my-wine-day-shell{padding:6px 12px}
 .leelanau-page .lee-cluster-desk{border-top:0}
+
+@media(min-width:861px){.leelanau-page .lee-cluster-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;overflow:visible}.leelanau-page .lee-cluster-tabs button{min-width:0;padding:6px 7px;font-size:.74rem;white-space:normal}.leelanau-page .lee-cluster-tabs button small{font-size:.65rem}}

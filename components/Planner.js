@@ -617,8 +617,10 @@ export default function Planner({
         minimal.on("tileload",()=>{if(status) status.hidden=true;});
       }
       L.control.layers({ "Roads": roads, "Minimal": minimal }, null, { position:"topright" }).addTo(map);
+      if(!regionalLanding){
       L.polyline([[45.0,-86.10],[45.0,-85.38]],{color:"#23241F",weight:1,opacity:0.28,dashArray:"2 6",interactive:false}).addTo(map);
       L.marker([45.0,-85.40],{interactive:false,icon:L.divIcon({className:"par-label",html:"45th parallel",iconSize:[80,14]})}).addTo(map);
+      }
       dotsLayer = L.layerGroup().addTo(map);
       routeLayer = L.layerGroup().addTo(map);
       clusterLabels = L.layerGroup().addTo(map);
@@ -723,7 +725,7 @@ export default function Planner({
       if(regionalLanding && state.mode==="choose" && state.area==="leelanau"){
         const scope=clusterById(activeCluster);
         if(!scope && !state.selected.length){
-          CLUSTERS.forEach(c=>{const a=ORIGINS[c.anchor]; if(a){latlngs.push([a.lat,a.lng]);L.marker([a.lat,a.lng],{interactive:false,keyboard:false,icon:L.divIcon({className:"lee-town-label",html:c.anchor,iconSize:[100,18],iconAnchor:[50,-8]})}).addTo(clusterLabels);}});
+          CLUSTERS.forEach(c=>{const a=ORIGINS[c.anchor]; if(a){latlngs.push([a.lat,a.lng]);}});
         } else if(scope && !state.selected.length){const a=ORIGINS[scope.anchor];if(a)latlngs.push([a.lat,a.lng]);}
       }
       if(latlngs.length){ try{ map.fitBounds(L.latLngBounds(latlngs),{padding:[45,45],maxZoom:12}); }catch(e){} }
@@ -1111,6 +1113,7 @@ export default function Planner({
               <span><i style={{borderColor:"var(--wine)"}}/> Wine</span>
               <span><i style={{borderColor:"var(--cider)"}}/> Cider</span>
               <span><i style={{borderColor:"var(--beer)"}}/> Beer</span>
+              <span><i style={{borderColor:"var(--spirits)"}}/> Spirits</span>
               <span><i style={{borderColor:"#3F7A52"}}/> Sights</span>
               <span>Pin color = primary beverage</span>
             </div>
