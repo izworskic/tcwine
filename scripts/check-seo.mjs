@@ -167,3 +167,13 @@ assert.match(oldMission,/Old Mission food-and-wine decision engine/);
 assert.match(leelanau,/Old Mission only/);
 assert.doesNotMatch(home,/28 wineries with on-site food/);
 console.log("V8 cross-page meal-journey and query-first entry tests passed.");
+
+
+assert.ok(leelanau.indexOf("<PlannerMount") < leelanau.indexOf("wine-search-arrival"), "Leelanau map must precede editorial advice");
+assert.ok(leelanau.indexOf("<PlannerMount") < leelanau.indexOf("wine-trip-guide-ref"), "Leelanau map must precede the firsthand story");
+assert.match(leelanau, /OFFICIAL_WINERIES\}<\/strong> official trail wineries/);
+assert.match(leelanau, /N - OFFICIAL_WINERIES\}<\/strong> other mapped wineries/);
+assert.doesNotMatch(leelanau, /\{OFFICIAL\}/);
+assert.match(styles, /\.leelanau-page \.planner-shell-embedded #controls\.hide-adv \.grp:has\(> #bevChips\)\{display:flex\}/);
+assert.match(leelanau, /alternates: \{ canonical: "\/leelanau-peninsula-wine-trail" \}/);
+console.log("Leelanau map-first, category discovery, inventory semantics and canonical source checks passed.");
