@@ -10,7 +10,6 @@ const allStops = venues.filter((v) => v.area === "leelanau");
 const list = allStops.filter((v) => v.category === "winery");
 const extras = allStops.filter((v) => v.category !== "winery");
 const N = list.length;
-const OFFICIAL = allStops.filter((v) => v.officialTrail?.name === "Leelanau Peninsula Wine Trail").length;
 const OFFICIAL_WINERIES = list.filter((v) => v.officialTrail?.name === "Leelanau Peninsula Wine Trail").length;
 const TOWN_ORDER = ["Suttons Bay", "Lake Leelanau", "Leland", "Omena", "Northport", "Cedar", "Glen Arbor", "Empire", "Maple City"];
 const rank = (t) => { const i = TOWN_ORDER.indexOf(t); return i < 0 ? 99 : i; };
@@ -35,16 +34,24 @@ const CRUMBS = {
 
 export default function Page() {
   return (
-    <main className="tc-page">
+    <main className="tc-page leelanau-page">
       <h1>Leelanau Peninsula Winery Map: {N} Wineries</h1>
-      <section className="wine-trip-guide-ref">
-        <h2>A weekend lived, not just mapped</h2>
-        <p>For one October weekend my wife and I used Lake Leelanau as our base, protected a Good Harbor sunset and chose MAWBY, Laurentide and Amoritas for very different reasons. <Link href="/leelanau-wine-weekend">Read the firsthand trip and the decisions that made it work →</Link></p>
-      </section>
-      <p className="search-lede">
-        Map {N} Leelanau Peninsula wineries by town, including {OFFICIAL_WINERIES} wineries that are current official Leelanau Peninsula Wine Trail members, then build a route that fits the wine day instead of treating the peninsula as one long list.
-      </p>
-      <p>Visiting between November and April? Many Leelanau tasting rooms close two or three days a week in winter. <a href="/wineries-open-today">See which wineries are open today and this weekend</a>, from hours checked on each winery&apos;s own site.</p>
+      <p className="leelanau-intro">Choose a village, find the wineries, cideries and breweries that suit your group, and turn your stops into a day on the peninsula.</p>
+      <p className="leelanau-map-guide"><strong>{N} wineries</strong> · {allStops.length} mapped tasting locations · Pick a date and starting town, then select stops on the map.</p>
+      <PlannerMount
+        embedded
+        preset={{ area: "leelanau", beverages: ["wine"], origin: "Suttons Bay", analyticsContext: "leelanau_map" }}
+        title="Build your Leelanau day"
+        description="Start with wine, or add cider, beer and spirits using the tasting filters. Select stops and build a route around posted hours."
+      />
+      <div className="leelanau-editorial">
+        <div className="leelanau-inventory" aria-label="Leelanau winery inventory">
+          <span><strong>{N}</strong> mapped wineries</span>
+          <span><strong>{OFFICIAL_WINERIES}</strong> official trail wineries</span>
+          <span><strong>{N - OFFICIAL_WINERIES}</strong> other mapped wineries</span>
+          <span><strong>{extras.length}</strong> additional tasting locations</span>
+        </div>
+        <p>Visiting between November and April? <a href="/wineries-open-today">See which wineries are open today and this weekend</a>. Confirm seasonal changes with the tasting room.</p>
       <section className="wine-search-arrival" aria-label="Leelanau winery map quick answers">
         <h2>Where should you start the Leelanau Peninsula wine trail?</h2>
         <p><strong>Start in Suttons Bay</strong> for a compact wine day and sparkling wine at <Link href="/winery/mawby">MAWBY</Link>. <strong>Start around Lake Leelanau</strong> if you are staying near the village or want to visit a nearby cluster of tasting rooms. We chose it as our base for a recent two-night October trip.</p>
@@ -57,17 +64,10 @@ export default function Page() {
           <Link href="/leelanau-wine-weekend">Our actual Lake Leelanau weekend</Link>
         </nav>
       </section>
-      <PlannerMount
-        embedded
-        preset={{ area: "leelanau", beverages: ["wine"], origin: "Suttons Bay", analyticsContext: "leelanau_map" }}
-        title="Leelanau Peninsula winery map"
-        description={"Showing " + N + " wineries first across Suttons Bay, Lake Leelanau, Leland, Omena, Northport, and the western peninsula."}
-      />
-      <div className="quick-answer" aria-label="Leelanau winery inventory">
-        <div><strong>{N} mapped wineries</strong><span>Full wine-first planning inventory</span></div>
-        <div><strong>{OFFICIAL} official members</strong><span>Current Leelanau Peninsula Wine Trail membership</span></div>
-        <div><strong>{N - OFFICIAL_WINERIES} additional wineries</strong><span>Active wineries outside the current official member list</span></div>
-      </div>
+      <section className="wine-trip-guide-ref">
+        <h2>A weekend lived, not just mapped</h2>
+        <p>For one October weekend my wife and I used Lake Leelanau as our base, protected a Good Harbor sunset and chose MAWBY, Laurentide and Amoritas for very different reasons. <Link href="/leelanau-wine-weekend">Read the firsthand trip and the decisions that made it work →</Link></p>
+      </section>
       <RegionalPhoto kind="leelanau" />
       <p>{LEE_SPAN}</p>
       {towns.map((t) => {
@@ -79,7 +79,7 @@ export default function Page() {
               {tl.map((v) => (
                 <li key={v.id}>
                   <strong><Link href={`/winery/${v.id}`}>{v.name}</Link></strong>
-                  {v.officialTrail ? <span className="inline-trail-badge">Official trail member</span> : null}
+                  {v.officialTrail?.name === "Leelanau Peninsula Wine Trail" ? <span className="inline-trail-badge">Official trail member</span> : null}
                   {v.note ? ": " + v.note : ""}
                   {v.food ? " Directory food note (confirm service): " + v.food + "." : ""}
                 </li>
@@ -93,8 +93,9 @@ export default function Page() {
         <>
           <h2>Other tasting stops on Leelanau</h2>
           <p>
-            Cider, beer, and spirits remain available as optional planner layers: {extras.map((v) => v.name + " (" + v.category + ")").join(", ")}.
+            Add cider, beer or spirits using the tasting filters above. Some wineries also pour cider or spirits, so the beverage layers overlap.
           </p>
+          <ul>{extras.map((v) => <li key={v.id}><strong>{v.name}</strong> · {v.town} · {v.beverages.join(", ")}</li>)}</ul>
         </>
       ) : null}
       <p>
@@ -108,6 +109,7 @@ export default function Page() {
       <VenueHours title="Leelanau Peninsula winery hours" areas={["leelanau"]} categories={["winery"]} />
       <AuthorNote context="Leelanau Peninsula wine country" />
       <nav className="morelinks">{"More guides: "}<Link href="/">Planner home</Link>{" \u00b7 "}<Link href="/venues">All tasting room hours</Link>{" \u00b7 "}<Link href="/suttons-bay-tasting-rooms">Suttons Bay rooms</Link>{" \u00b7 "}<Link href="/old-mission-peninsula-wineries">Old Mission wineries</Link>{" \u00b7 "}<Link href="/one-day-itineraries">One-day itineraries</Link></nav>
+      </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(CRUMBS) }} />
     </main>
   );
