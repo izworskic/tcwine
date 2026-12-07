@@ -554,18 +554,22 @@ export default function Planner({
       if(regionalLanding){
         const droppedConflicts=[...scheduled.conflicts], droppedOverflow=[...scheduled.overflow];
         let fitting=scheduled.fits.map(x=>x.id);
-        if(state.doneBy && scheduled.endTime+scheduled.returnLeg>toMin(state.doneBy) && fitting.length){
-          droppedOverflow.push({id:fitting.pop()});
-        }
+        // The original return leg may include a rejected stop. First recalculate the
+        // retained itinerary, then check its deadline; never drop a valid stop using
+        // a drive time through a venue that is no longer in the plan.
+        const unique=(rows)=>[...new Map(rows.map(x=>[x.id,x])).values()];
         if(fitting.length!==ordered.length){
           geometry=null; scheduled=schedule(fitting,null);
-          while(state.doneBy && scheduled.fits.length && scheduled.endTime+scheduled.returnLeg>toMin(state.doneBy)){
-            fitting=scheduled.fits.map(x=>x.id);droppedOverflow.push({id:fitting.pop()});scheduled=schedule(fitting,null);
-          }
-          const unique=(rows)=>[...new Map(rows.map(x=>[x.id,x])).values()];
-          scheduled.conflicts=unique([...droppedConflicts,...scheduled.conflicts]);
-          scheduled.overflow=unique([...droppedOverflow,...scheduled.overflow]);
+          droppedConflicts.push(...scheduled.conflicts); droppedOverflow.push(...scheduled.overflow);
         }
+        while(state.doneBy && scheduled.fits.length && scheduled.endTime+scheduled.returnLeg>toMin(state.doneBy)){
+          fitting=scheduled.fits.map(x=>x.id);
+          droppedOverflow.push({id:fitting.pop()});
+          geometry=null; scheduled=schedule(fitting,null);
+          droppedConflicts.push(...scheduled.conflicts); droppedOverflow.push(...scheduled.overflow);
+        }
+        scheduled.conflicts=unique(droppedConflicts);
+        scheduled.overflow=unique(droppedOverflow);
       }
       state.scheduled = scheduled;
       state.scheduled.geometry = geometry;
