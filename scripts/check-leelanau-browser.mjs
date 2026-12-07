@@ -1,0 +1,137 @@
+// Browser acceptance for the Leelanau regional planner. Public, synthetic test inputs only.
+// npm install --no-save --package-lock=false playwright@1.51.1
+// npx playwright install chromium --with-deps
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import { chromium } from "playwright";
+import venues from "../data/venues.json" with { type: "json" };
+import { inCluster } from "../lib/leelanau-clusters.mjs";
+const base=process.env.TEST_URL||"http://127.0.0.1:8792";
+const path="/leelanau-peninsula-wine-trail";
+const out="artifacts/leelanau-browser";
+await fs.mkdir(out,{recursive:true});
+const browser=await chromium.launch({headless:true});
+const facts=[];
+const sizes=[[360,800],[390,844],[768,1024],[1280,800],[1440,900]];
+const errors=[];
+const liveAssetFailures=[];
+async function open(width,height,{offline=false,url=base}={}){
+ const ctx=await browser.newContext({viewport:{width,height},timezoneId:"America/Detroit"});
+ const p=await ctx.newPage();
+ p.on("pageerror",e=>errors.push(String(e)));
+ // Avoid ad and telemetry requests from automation. Capture independent real map and photo separately.
+ await p.route(/googletagmanager|google-analytics|doubleclick|googlesyndication|\/_vercel\/insights|network-ads-v1/,r=>r.abort());
+ if(offline){
+   await p.route("**/api/route",r=>r.fulfill({status:503,body:"fixture: provider unavailable"}));
+   await p.route("https://tile.openstreetmap.org/**",r=>r.abort());
+ }
+ await p.goto(url+path,{waitUntil:"domcontentloaded",timeout:45000});
+ await p.locator("#leeClusters button").first().waitFor({timeout:20000});
+ await p.locator("#plan .match-count").waitFor({timeout:20000});
+ return {ctx,p};
+}
+try{
+ // One real read-only loop through the existing route endpoint. CI has no paid
+ // provider token; the endpoint's normal unauthenticated OSRM fallback is used.
+ const routePoints=["black-star-farms-suttons-bay","tandem-ciders"].map(id=>venues.find(v=>v.id===id)).map(v=>[v.lng,v.lat]);
+ const coordinates=[routePoints[0],routePoints[1],routePoints[0]];
+ const live=await fetch(base+"/api/route",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({coordinates}),signal:AbortSignal.timeout(12000)});
+ const liveBody=await live.json();
+ facts.push({mode:"real_road_route",status:live.status,provider:liveBody.provider||null,geometryPoints:liveBody.geometry?.length||0,legs:liveBody.legs?.map(x=>x.durationMin)||[]});
+ assert.ok(live.ok&&liveBody.ok&&liveBody.geometry?.length>2&&liveBody.legs?.length===2&&liveBody.legs.every(l=>Number.isFinite(l.durationMin)&&l.durationMin>0),"real road routing unavailable");
+ for(const [width,height] of sizes){
+   const {ctx,p}=await open(width,height);
+   await p.waitForFunction(()=>{const img=document.querySelector(".lee-masthead-photo img");return img?.complete && img.naturalWidth>0},{},{timeout:15000}).catch(()=>{});
+   await p.waitForFunction(()=>{const tiles=[...document.querySelectorAll(".leaflet-tile")];return tiles.length>0&&tiles.every(i=>i.complete&&i.naturalWidth>0);},{},{timeout:20000}).catch(()=>{});
+   const state=await p.evaluate(()=>{const map=document.querySelector("#map"),r=map.getBoundingClientRect(),img=document.querySelector(".lee-masthead-photo img");return {mapTop:Math.round(r.top+scrollY),mapWidth:Math.round(r.width),mapHeight:Math.round(r.height),horizontalOverflow:document.documentElement.scrollWidth>innerWidth+2,photo:!!(img?.complete&&img.naturalWidth>0),tiles:[...document.querySelectorAll(".leaflet-tile")].filter(i=>i.complete&&i.naturalWidth>0).length,totalTiles:document.querySelectorAll(".leaflet-tile").length}});
+   facts.push({mode:"live_assets_candidate",width,height,...state});
+   await p.screenshot({path:out+"/candidate-"+width+".png",animations:"disabled"});
+   await p.locator("#map").scrollIntoViewIfNeeded();
+   await p.screenshot({path:out+"/candidate-map-"+width+".png",animations:"disabled"});
+   assert.ok(state.mapWidth>200&&state.mapHeight>=300&&state.mapHeight<=height,"map unusable "+width);
+   assert.ok(state.mapTop<height*.72,"map starts too late "+width);
+   if(!state.photo||state.tiles===0||state.tiles!==state.totalTiles) liveAssetFailures.push({width,photo:state.photo,tiles:state.tiles});
+   assert.equal(state.horizontalOverflow,false,"horizontal overflow "+width);
+   await ctx.close();
+ }
+ const {ctx,p}=await open(390,844,{offline:true});
+ const events=()=>p.evaluate(()=>Array.from(window.dataLayer||[],a=>Array.from(a)).filter(a=>a[0]==="event"&&String(a[1]).startsWith("wine_")));
+ await p.waitForFunction(()=>Array.from(window.dataLayer||[],a=>Array.from(a)).some(a=>a[0]==="event"&&a[1]==="wine_landing_viewed"),{},{timeout:10000});
+ await p.locator("#dateInput").fill("2026-12-12");
+ await p.locator("#timeInput").fill("11:00");
+ await p.locator("#originSelect").selectOption("Suttons Bay");
+ const candidates=()=>p.locator("#plan .cand[data-toggle]").evaluateAll(xs=>xs.map(x=>x.dataset.toggle));
+ for(const id of ["suttons-bay","lake-leelanau","leland","northport","glen-arbor","all","suttons-bay"]){
+   await p.locator('[data-cluster="'+id+'"]').click();
+   assert.equal(await p.locator('[data-cluster="'+id+'"]').getAttribute("aria-pressed"),"true");
+   const ids=await candidates();
+   assert.ok(ids.every(id2=>{const v=venues.find(x=>x.id===id2);return v&&v.area==="leelanau"&&inCluster(v,id)}),"scope leak "+id);
+   facts.push({mode:"cluster_fixture",id,matches:ids.length});
+ }
+ const first=p.locator("#plan .cand[data-toggle]").first();
+ const selected=await first.getAttribute("data-toggle");
+ await first.focus();await first.press("Enter");
+ assert.ok(await p.locator("#plan .pick").count()>0,"keyboard stop selection");
+ await p.locator('[data-cluster="northport"]').click();
+ assert.ok(await p.locator('#plan .pick[data-locate="'+selected+'"]').count(),"selected stop lost during area change");
+ await p.locator('[data-cluster="suttons-bay"]').click();
+ await p.locator('[data-intent="lee-mixed"]').click();
+ await p.locator("#plan .summary").waitFor({timeout:15000});
+ const rows=await p.locator("#plan [data-row]").evaluateAll(xs=>xs.map(x=>x.dataset.row));
+ assert.ok(rows.length>=2,"mixed route failed to produce two stops");
+ assert.ok(rows.every(id=>inCluster(venues.find(v=>v.id===id),"suttons-bay")),"mixed route scope leak");
+ assert.match(await p.locator("#plan .sum-sub").innerText(),/estimated/);
+ assert.match(await p.locator("#plan").innerText(),/driver/i);
+ const loop=new URL(await p.locator("#plan .open-maps").getAttribute("href"));
+ assert.equal(loop.searchParams.get("origin"),loop.searchParams.get("destination"),"loop does not return");
+ await p.locator("#savePlanBtn").click();
+ assert.match(await p.locator("#savePlanBtn").innerText(),/Saved/);
+ await p.screenshot({path:out+"/mixed-fallback.png",animations:"disabled"});
+ const emitted=await events();
+ const built=emitted.find(a=>a[1]==="wine_itinerary_built");
+ assert.ok(built,"completed explicit itinerary event missing");
+ assert.equal(built[2].context,"leelanau_map");
+ assert.equal(built[2].stop_count,rows.length);
+ for(const a of emitted) assert.ok(Object.keys(a[2]||{}).every(k=>["context","cluster","intent","route_mode","stop_count","conflict_count"].includes(k)),"unexpected event parameter");
+ facts.push({mode:"route_fallback_fixture",rows,analyticsEvents:emitted.map(a=>a[1])});
+ await p.locator("#backBtn").click();
+ await p.locator("#moreToggle").click();
+ await p.locator("#doneByInput").fill("11:05");
+ await p.locator("#buildBtn2").click();
+ await p.locator("#plan .empty").waitFor({timeout:15000});
+ assert.equal(await p.locator("#plan .stops").count(),0,"impossible finish represented as feasible");
+ facts.push({mode:"impossible_finish_fixture",passed:true});
+ await ctx.close();
+ // Reproduce the independent review finding with a successful but obsolete route.
+ // The first venue fits; the second closes on Wednesday. Its long return leg must
+ // not eliminate the retained venue. Synthetic durations are deliberately extreme.
+ const regression=await open(390,844,{offline:true});
+ const rp=regression.p;
+ await rp.locator("#dateInput").fill("2026-12-12");
+ await rp.locator("#originSelect").selectOption("Suttons Bay");
+ await rp.locator('[data-cluster="suttons-bay"]').click();
+ for(const id of ["black-star-farms-suttons-bay","hop-lot"]){
+   await rp.locator('#plan .cand[data-toggle="'+id+'"]').click();
+ }
+ await rp.locator("#dateInput").fill("2026-12-09");
+ await rp.locator("#timeInput").fill("16:00");
+ await rp.route("**/api/route",async route=>{
+   const coordinates=route.request().postDataJSON().coordinates;
+   assert.equal(coordinates.length,4);
+   await route.fulfill({json:{ok:true,legs:[{durationMin:10},{durationMin:60},{durationMin:60}],geometry:coordinates.map(([lng,lat])=>[lat,lng])}});
+ });
+ await rp.locator("#buildBtn2").click();
+ await rp.locator("#plan .summary").waitFor({timeout:15000});
+ const retained=await rp.locator("#plan [data-row]").evaluateAll(xs=>xs.map(x=>x.dataset.row));
+ assert.deepEqual(retained,["black-star-farms-suttons-bay"],"closed stop inflated deadline and dropped a valid tasting");
+ assert.match(await rp.locator("#plan .sum-sub").innerText(),/estimated/);
+ assert.match(await rp.locator("#plan .dropped").innerText(),/Hop Lot/i);
+ facts.push({mode:"rejected_stop_return_regression",retained});
+ await regression.ctx.close();
+ assert.deepEqual(errors,[],"uncaught browser errors");
+ assert.deepEqual(liveAssetFailures,[],"real photograph or map tile delivery failed");
+} finally{
+ await fs.writeFile(out+"/evidence.json",JSON.stringify({facts,errors,liveAssetFailures},null,2)+"\n");
+ console.log("LEELANAU_BROWSER_EVIDENCE "+JSON.stringify({facts,errors,liveAssetFailures}));
+ await browser.close();
+}

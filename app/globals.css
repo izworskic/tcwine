@@ -1871,3 +1871,110 @@ main.tc-page .morelinks{margin-top:40px;padding-top:14px;border-top:1px solid #d
 .ot-static li{margin:4px 0}
 @media(max-width:520px){.ot-row{flex-direction:column;gap:2px}.ot-when{text-align:left;align-items:flex-start}}
 .ot-box .ot-list{padding-left:0;margin-left:0}
+
+
+/* Leelanau regional landing: prioritize the existing planner over the directory. */
+main.tc-page.leelanau-page{max-width:1240px}
+.leelanau-page .leelanau-intro{margin:0 0 8px;max-width:64ch;color:var(--ink)}
+.leelanau-page .leelanau-map-guide{margin:0;color:var(--ink-soft);font-size:.9rem}
+.leelanau-page .planner-shell-embedded{margin-top:14px}
+.leelanau-page .planner-shell-embedded #controls.hide-adv .grp:has(> #bevChips){display:flex}
+.leelanau-page #bevChips .chip{min-height:44px}
+.leelanau-page #bevChips .chip:focus-visible{outline:2px solid var(--bay);outline-offset:2px}
+.leelanau-page .leelanau-editorial{max-width:880px;margin-inline:auto}
+.leelanau-inventory{display:flex;flex-wrap:wrap;gap:8px 22px;padding:10px 0 14px;border-bottom:1px solid var(--line);color:var(--ink-soft);font-size:.9rem}
+.leelanau-inventory strong{color:var(--ink)}
+@media (min-width:861px){
+  .leelanau-page .planner-shell-embedded{height: min(820px,88vh);min-height:680px}
+  .leelanau-page .planner-shell-embedded #plan{width:clamp(300px,35%,400px)}
+}
+@media (max-width:860px){
+  .leelanau-page .planner-shell-embedded #controls{gap:8px 12px}
+  .leelanau-page #bevChips{gap:5px}
+  .leelanau-page .planner-shell-embedded #plan{max-height:none;overflow:visible}
+  .leelanau-page .planner-shell-embedded #map{flex:none;width:100%;height:48vh;min-height:330px}
+}
+
+
+/* Leelanau: compact regional masthead, map-led planning, quiet editorial rhythm. */
+.leelanau-page{--lee-wine:#703b49;--lee-ink:#26392e;--lee-paper:#f7f3ea}
+.leelanau-page .lee-masthead{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,32%);gap:28px;align-items:center;padding:0 0 16px;border-bottom:1px solid var(--line)}
+.leelanau-page .lee-masthead h1{font-size:clamp(1.8rem,3vw,2.8rem);line-height:1.08;letter-spacing:-.035em;color:var(--lee-ink);margin:6px 0 12px}
+.leelanau-page .lee-eyebrow{font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--lee-wine);margin:0}
+.leelanau-page .lee-masthead-photo{margin:0;min-width:0}
+.lee-masthead-photo img{display:block;width:100%;height:clamp(104px,13vw,174px);object-fit:cover;border-radius:5px;background:var(--paper-2)}
+.lee-masthead-photo figcaption{font-size:.68rem;line-height:1.3;color:var(--ink-soft);margin-top:4px}
+.lee-masthead-photo figcaption a{color:inherit}
+.leelanau-page .planner-shell-embedded{height:auto;min-height:0;border-radius:8px;box-shadow:none}
+.leelanau-page .planner-shell-embedded #main{height:clamp(440px,62vh,720px);min-height:440px}
+.leelanau-page .planner-shell-embedded #plan{max-height:none;overflow:auto}
+.leelanau-page .planner-head h2{font-size:1.25rem;color:var(--lee-ink)}
+.lee-cluster-desk{border-top:1px solid var(--line);padding:10px 16px;background:#fffdf8}
+.lee-cluster-heading{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:.86rem}
+.lee-cluster-heading span{font-size:.75rem;color:var(--ink-soft)}
+.lee-cluster-tabs{display:flex;gap:6px;overflow:auto;padding:6px 2px;scrollbar-width:thin}
+.lee-cluster-tabs button{display:flex;flex:0 0 auto;flex-direction:column;justify-content:center;min-height:44px;padding:6px 12px;font:inherit;font-size:.82rem;text-align:left;border:1px solid var(--line);background:white;color:var(--lee-ink);border-radius:5px;cursor:pointer;line-height:1.25}
+.lee-cluster-tabs button small{color:inherit;opacity:.8;font-size:.68rem}
+.lee-cluster-tabs button[aria-pressed=true]{background:var(--lee-ink);border-color:var(--lee-ink);color:white}
+.lee-cluster-tabs button:focus-visible{outline:2px solid var(--lee-wine);outline-offset:2px}
+#leeClusterInfo,#leeTileStatus{margin:2px 0 0;font-size:.78rem;line-height:1.35;color:var(--ink-soft)}
+.lee-town-label{font-size:11px;font-weight:700;text-align:center;color:#20392f;text-shadow:0 0 3px #fff,1px 1px 2px #fff,-1px -1px 2px #fff;pointer-events:none}
+.leelanau-page .lee-area-guide{margin:40px 0;border-top:1px solid var(--line);padding-top:22px}
+.leelanau-page .lee-area-guide h2{margin:6px 0 12px;color:var(--lee-ink);font-size:1.65rem}
+.lee-area-row{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,2fr);gap:22px;border-top:1px solid var(--line);padding:14px 0}
+.leelanau-page .lee-area-row h3{margin:0 0 4px;font-size:1.08rem;color:var(--lee-ink)}
+.lee-area-row p{margin:0;line-height:1.5}.lee-area-row small{font-size:.76rem;color:var(--ink-soft)}
+@media(max-width:860px){
+ .leelanau-page .lee-masthead{grid-template-columns:1fr 96px;gap:12px;align-items:start;padding-bottom:8px}
+ .leelanau-page .lee-masthead h1{font-size:clamp(1.35rem,5vw,1.85rem);margin:4px 0 8px}
+ .lee-masthead-photo img{height:100px}.lee-masthead-photo figcaption{font-size:.6rem}
+ .leelanau-page .lee-masthead .leelanau-intro{font-size:.84rem;line-height:1.35}
+ .leelanau-page .leelanau-map-guide{font-size:.72rem;line-height:1.35}
+ .leelanau-page .planner-shell-embedded #main{height:auto;min-height:0}
+ .leelanau-page .planner-shell-embedded #plan{overflow:visible;max-height:none}
+ .leelanau-page .planner-head{padding:10px 12px 4px}
+ .leelanau-page .planner-head p{font-size:.8rem;line-height:1.35}
+ .lee-cluster-desk{padding:8px 12px}.lee-cluster-heading span{display:none}
+ .lee-area-row{grid-template-columns:1fr;gap:5px}
+}
+@media(prefers-reduced-motion:reduce){.leelanau-page *{scroll-behavior:auto!important}}
+
+
+/* The real map is the first interactive surface, not the last item in a filter stack. */
+.leelanau-page .planner-shell-embedded #main.lee-workspace{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(310px,1fr);height:clamp(530px,73vh,760px);min-height:530px;flex:none}
+.lee-map-column{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fffdf8}
+.leelanau-page .lee-map-column #map{flex:1 1 0;min-height:300px;width:100%}
+.lee-planning-column{min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;border-left:1px solid var(--line);background:var(--paper);overscroll-behavior-y:contain}
+.leelanau-page .lee-planning-column #plan{width:100%;max-width:none;overflow:visible;border-left:0;padding:14px 16px 28px}
+.leelanau-page .lee-planning-column #controls{padding:10px 12px;gap:8px;align-items:flex-start}
+.leelanau-page .lee-planning-column .trip-row{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.leelanau-page .lee-planning-column .trip-row .grp:first-child{flex:1 0 100%}
+.leelanau-page .lee-planning-column .trip-row .grp:not(:first-child){flex:1 1 40%;min-width:0}
+.leelanau-page .lee-planning-column .trip-row select,.leelanau-page .lee-planning-column .trip-row input{width:100%;min-width:0}
+.leelanau-page .lee-planning-column .intent-bar{padding:8px 12px 0}
+.leelanau-page .lee-planning-column .intent-chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;overflow:visible}
+.leelanau-page .lee-planning-column .intent{min-width:0;min-height:52px;padding:8px 10px;white-space:normal}
+.leelanau-page .lee-planning-column .intent-sub{white-space:normal;line-height:1.3}
+.lee-map-key{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:7px 12px;border-top:1px solid var(--line);font-size:.72rem;color:var(--ink-soft);background:#fffdf8}
+.lee-map-key span{display:inline-flex;align-items:center;gap:5px}
+.lee-map-key i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid;background:#fff}
+.lee-map-key span:last-child{margin-left:auto;font-size:.66rem}
+.leelanau-page .cand[role=button]:focus-visible{outline:2px solid var(--lee-wine);outline-offset:-2px}
+@media(max-width:860px){
+ .leelanau-page{padding-top:12px!important}
+ .leelanau-page .planner-shell-embedded #main.lee-workspace{display:flex;flex-direction:column;height:auto;min-height:0}
+ .leelanau-page .lee-map-column #map{flex:none;height:clamp(330px,45vh,460px);width:100%}
+ .lee-planning-column{overflow:visible;border-left:0;overscroll-behavior-y:auto}
+ .leelanau-page .lee-planning-column #plan{padding:14px 16px 28px}
+ .leelanau-page .lee-planning-column .trip-row .grp:first-child{flex:1 0 100%}
+ .leelanau-page .lee-planning-column .intent-chips{grid-template-columns:1fr 1fr}
+ .lee-map-key span:last-child{margin-left:0}
+}
+
+.leelanau-page .lee-plan-heading{padding:10px 14px 8px;border-bottom:1px solid var(--line);background:#fffdf8}
+.leelanau-page .lee-plan-heading h2{margin:0;color:var(--lee-ink);font-size:1.2rem;line-height:1.3}
+.leelanau-page .lee-plan-heading p{margin:3px 0 0;font-size:.79rem;line-height:1.35}
+.leelanau-page .lee-planning-column .my-wine-day-shell{padding:6px 12px}
+.leelanau-page .lee-cluster-desk{border-top:0}
+
+@media(min-width:861px){.leelanau-page .lee-cluster-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;overflow:visible}.leelanau-page .lee-cluster-tabs button{min-width:0;padding:6px 7px;font-size:.74rem;white-space:normal}.leelanau-page .lee-cluster-tabs button small{font-size:.65rem}}
