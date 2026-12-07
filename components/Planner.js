@@ -7,7 +7,7 @@ import poisData from "@/data/pois.json";
 import originsData from "@/data/origins.json";
 import shuttleData from "@/data/shuttle.json";
 import { trackWineEvent } from "@/lib/wine-analytics";
-import { INTENTS, intentById, pickStops, passesNeeds, ceil15, VIEW_WATER } from "@/lib/wine-intents.mjs";
+import { intentsFor, intentById, pickStops, passesNeeds, ceil15, VIEW_WATER } from "@/lib/wine-intents.mjs";
 import { PHOTOS, photoThumb } from "@/lib/regional-photos";
 import {
   buildWinePlanHash,
@@ -157,6 +157,7 @@ export default function Planner({
 
     // Curated starting points, each a real, geographically tight loop of well-rated,
     // open-most-days stops. Tapping one loads it and routes it; the user edits from there.
+    const regionalLanding = preset.analyticsContext === "leelanau_map";
     const STARTERS = [
       { id:"old-mission", title:"An Old Mission afternoon", meta:"4 wineries · Old Mission",
         blurb:"Four hilltop wineries strung up the narrow peninsula, with the bay on both sides the whole way. The easiest introduction to the area.",
@@ -170,7 +171,7 @@ export default function Planner({
         blurb:"Three of the town's most-loved breweries, from a downtown taproom to a farmhouse on the edge of the orchards. Bring a driver.",
         origin:"Traverse City", beverages:["beer"], poiKinds:[],
         stops:["right-brain","earthen-ales","brewery-terra-firma"] },
-    ];
+    ].filter((s)=>!regionalLanding || s.id==="leelanau-beach");
     function syncControlsFromState(){
       const bc=document.getElementById("bevChips"); if(bc)[...bc.children].forEach((c)=>c.classList.toggle("chip-on", state.beverages.has(c.dataset.bev)));
       const ac=document.getElementById("areaChips"); if(ac)[...ac.children].forEach((c)=>c.classList.toggle("chip-on", c.dataset.area===state.area));
@@ -298,7 +299,7 @@ export default function Planner({
       state.beverages = new Set(p.beverages||[]);
       state.poiKinds = new Set(p.poiKinds||[]);
       state.styles = new Set();
-      state.area = "any";
+      state.area = regionalLanding ? "leelanau" : "any";
       state.origin = p.origin || state.origin;
       state.selected = p.stops.filter((sid)=>byId(sid));
       syncControlsFromState();
@@ -359,7 +360,8 @@ export default function Planner({
       const pool=candidates();
       const r=pickStops({ pool, windowFor:(v)=>windowFor(v,day,date), legMin, origin:originPt(), startMin:toMin(state.start),
         finishMin:toMin(state.doneBy)||1080, n, area:state.area, styles:state.styles, bonus:(intent&&intent.bonus)||(()=>0),
-        keep:keep||[], wineOnly:wineOnlyMode() });
+        keep:keep||[], wineOnly:wineOnlyMode(), diversify:!!intent?.diversify,
+        desiredBeverages:[...state.beverages], returnByFinish:regionalLanding });
       return r.ids;
     }
     function whyFor(v){
@@ -774,6 +776,12 @@ export default function Planner({
           <span class="dot-sep">·</span> ${fmtDur(s.driveTotal)} driving</div>
         <div class="sum-sub">Start ${pretty(toMin(state.start))} from ${state.origin} · back by about ${pretty(homeBy)}${nSights?` · ${nSights} stop${nSights>1?'s':''} on foot`:""}${s.routed?"":" · drive times estimated"}</div>
       </div>`;
+      const activeIntent = intentById(state.intent);
+      if(regionalLanding && activeIntent?.diversify){
+        const covered = new Set(s.fits.flatMap((x)=>byId(x.id)?.beverages||[]));
+        const missing = [...state.beverages].filter((b)=>!covered.has(b));
+        if(missing.length) html += `<p class="note" role="status">This route does not include ${missing.map((b)=>BEV_LABEL[b]).join(", ")}. Try another date, more time, or different stops.</p>`;
+      }
       html += responsibleNote(s, nDrinks, nSights);
       html += `<ol class="stops">`;
       s.fits.forEach((x,i)=>{ const v=byId(x.id);
@@ -850,7 +858,7 @@ export default function Planner({
     }
     function buildIntents(){
       const ic=document.getElementById("intentChips"); if(ic){ ic.innerHTML="";
-        INTENTS.forEach((it)=>{ const el=document.createElement("button"); el.type="button"; el.className="chip intent"+(state.intent===it.id?" chip-on":""); el.dataset.intent=it.id;
+        intentsFor(analyticsContext).forEach((it)=>{ const el=document.createElement("button"); el.type="button"; el.className="chip intent"+(state.intent===it.id?" chip-on":""); el.dataset.intent=it.id;
           el.innerHTML=`<span class="intent-name">${it.label}</span><span class="intent-sub">${it.sub}</span>`; el.setAttribute("aria-pressed",state.intent===it.id?"true":"false"); ic.appendChild(el); }); }
       const nc=document.getElementById("needChips"); if(nc){ nc.innerHTML="";
         [["dog","Dogs welcome"],["food","Food on site"],["view","Water views"]].forEach(([k,lab])=>{ const el=document.createElement("button"); el.type="button"; el.className="chip need"+(state.must[k]?" chip-on":""); el.dataset.need=k; el.textContent=lab; el.setAttribute("aria-pressed",state.must[k]?"true":"false"); nc.appendChild(el); }); }
@@ -994,11 +1002,11 @@ export default function Planner({
         </div>
         <div id="myWineDayDrawer" className="my-wine-day-drawer" hidden></div>
       </section>
-      {!embedded && (
+      {(!embedded || preset.analyticsContext === "leelanau_map") && (
         <section id="intents" className="intent-bar" data-qgroup aria-label="What kind of day are you planning?">
-          <div className="intent-label">What kind of day? <span>One tap builds it; change anything after.</span></div>
+          <div className="intent-label">What kind of day? <span>One tap suggests a route; change anything after.</span></div>
           <div id="intentChips" className="intent-chips" role="group" aria-label="Kind of day"></div>
-          <div className="need-row"><span>Must have</span><div id="needChips" className="chips" role="group" aria-label="Must have"></div></div>
+          {preset.analyticsContext !== "leelanau_map" && <div className="need-row"><span>Must have</span><div id="needChips" className="chips" role="group" aria-label="Must have"></div></div>}
         </section>
       )}
       <section id="controls" className="hide-adv">
