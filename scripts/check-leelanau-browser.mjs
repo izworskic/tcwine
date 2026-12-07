@@ -34,15 +34,15 @@ try{
  for(const [width,height] of sizes){
    const {ctx,p}=await open(width,height);
    await p.waitForFunction(()=>{const img=document.querySelector(".lee-masthead-photo img");return img?.complete && img.naturalWidth>0},{},{timeout:15000}).catch(()=>{});
-   await p.waitForFunction(()=>[...document.querySelectorAll(".leaflet-tile")].some(i=>i.complete&&i.naturalWidth>0),{},{timeout:15000}).catch(()=>{});
-   const state=await p.evaluate(()=>{const map=document.querySelector("#map"),r=map.getBoundingClientRect(),img=document.querySelector(".lee-masthead-photo img");return {mapTop:Math.round(r.top+scrollY),mapWidth:Math.round(r.width),mapHeight:Math.round(r.height),horizontalOverflow:document.documentElement.scrollWidth>innerWidth+2,photo:!!(img?.complete&&img.naturalWidth>0),tiles:[...document.querySelectorAll(".leaflet-tile")].filter(i=>i.complete&&i.naturalWidth>0).length}});
+   await p.waitForFunction(()=>{const tiles=[...document.querySelectorAll(".leaflet-tile")];return tiles.length>0&&tiles.every(i=>i.complete&&i.naturalWidth>0);},{},{timeout:20000}).catch(()=>{});
+   const state=await p.evaluate(()=>{const map=document.querySelector("#map"),r=map.getBoundingClientRect(),img=document.querySelector(".lee-masthead-photo img");return {mapTop:Math.round(r.top+scrollY),mapWidth:Math.round(r.width),mapHeight:Math.round(r.height),horizontalOverflow:document.documentElement.scrollWidth>innerWidth+2,photo:!!(img?.complete&&img.naturalWidth>0),tiles:[...document.querySelectorAll(".leaflet-tile")].filter(i=>i.complete&&i.naturalWidth>0).length,totalTiles:document.querySelectorAll(".leaflet-tile").length}});
    facts.push({mode:"live_assets_candidate",width,height,...state});
    await p.screenshot({path:out+"/candidate-"+width+".png",animations:"disabled"});
    await p.locator("#map").scrollIntoViewIfNeeded();
    await p.screenshot({path:out+"/candidate-map-"+width+".png",animations:"disabled"});
    assert.ok(state.mapWidth>200&&state.mapHeight>=300&&state.mapHeight<=height,"map unusable "+width);
    assert.ok(state.mapTop<height*.72,"map starts too late "+width);
-   if(!state.photo||state.tiles===0) liveAssetFailures.push({width,photo:state.photo,tiles:state.tiles});
+   if(!state.photo||state.tiles===0||state.tiles!==state.totalTiles) liveAssetFailures.push({width,photo:state.photo,tiles:state.tiles});
    assert.equal(state.horizontalOverflow,false,"horizontal overflow "+width);
    await ctx.close();
  }
@@ -94,6 +94,32 @@ try{
  assert.equal(await p.locator("#plan .stops").count(),0,"impossible finish represented as feasible");
  facts.push({mode:"impossible_finish_fixture",passed:true});
  await ctx.close();
+ // Reproduce the independent review finding with a successful but obsolete route.
+ // The first venue fits; the second closes on Wednesday. Its long return leg must
+ // not eliminate the retained venue. Synthetic durations are deliberately extreme.
+ const regression=await open(390,844,{offline:true});
+ const rp=regression.p;
+ await rp.locator("#dateInput").fill("2026-12-12");
+ await rp.locator("#originSelect").selectOption("Suttons Bay");
+ await rp.locator('[data-cluster="suttons-bay"]').click();
+ for(const id of ["black-star-farms-suttons-bay","hop-lot"]){
+   await rp.locator('#plan .cand[data-toggle="'+id+'"]').click();
+ }
+ await rp.locator("#dateInput").fill("2026-12-09");
+ await rp.locator("#timeInput").fill("16:00");
+ await rp.route("**/api/route",async route=>{
+   const coordinates=route.request().postDataJSON().coordinates;
+   assert.equal(coordinates.length,4);
+   await route.fulfill({json:{ok:true,legs:[{durationMin:10},{durationMin:60},{durationMin:60}],geometry:coordinates.map(([lng,lat])=>[lat,lng])}});
+ });
+ await rp.locator("#buildBtn2").click();
+ await rp.locator("#plan .summary").waitFor({timeout:15000});
+ const retained=await rp.locator("#plan [data-row]").evaluateAll(xs=>xs.map(x=>x.dataset.row));
+ assert.deepEqual(retained,["black-star-farms-suttons-bay"],"closed stop inflated deadline and dropped a valid tasting");
+ assert.match(await rp.locator("#plan .sum-sub").innerText(),/estimated/);
+ assert.match(await rp.locator("#plan .dropped").innerText(),/Hop Lot/i);
+ facts.push({mode:"rejected_stop_return_regression",retained});
+ await regression.ctx.close();
  assert.deepEqual(errors,[],"uncaught browser errors");
  assert.deepEqual(liveAssetFailures,[],"real photograph or map tile delivery failed");
 } finally{
