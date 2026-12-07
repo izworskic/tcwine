@@ -31,6 +31,14 @@ async function open(width,height,{offline=false,url=base}={}){
  return {ctx,p};
 }
 try{
+ // One real read-only loop through the existing route endpoint. CI has no paid
+ // provider token; the endpoint's normal unauthenticated OSRM fallback is used.
+ const routePoints=["black-star-farms-suttons-bay","tandem-ciders"].map(id=>venues.find(v=>v.id===id)).map(v=>[v.lng,v.lat]);
+ const coordinates=[routePoints[0],routePoints[1],routePoints[0]];
+ const live=await fetch(base+"/api/route",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({coordinates}),signal:AbortSignal.timeout(12000)});
+ const liveBody=await live.json();
+ facts.push({mode:"real_road_route",status:live.status,provider:liveBody.provider||null,geometryPoints:liveBody.geometry?.length||0,legs:liveBody.legs?.map(x=>x.durationMin)||[]});
+ assert.ok(live.ok&&liveBody.ok&&liveBody.geometry?.length>2&&liveBody.legs?.length===2&&liveBody.legs.every(l=>Number.isFinite(l.durationMin)&&l.durationMin>0),"real road routing unavailable");
  for(const [width,height] of sizes){
    const {ctx,p}=await open(width,height);
    await p.waitForFunction(()=>{const img=document.querySelector(".lee-masthead-photo img");return img?.complete && img.naturalWidth>0},{},{timeout:15000}).catch(()=>{});
