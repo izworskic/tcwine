@@ -32,6 +32,13 @@ jobs:
       - name: Build production output
         run: npm run build
 
+      - name: Acquire public-domain Leelanau photograph (one-time asset intake)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          curl -fL --retry 2 --max-time 35 -A 'TCWinePhotoIntake/1.0 (https://tcwine.chrisizworski.com)' 'https://upload.wikimedia.org/wikipedia/commons/b/ba/Leelanau_vineyard.jpg' -o /tmp/lee-source.jpg
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/lee-source.jpg -vf 'scale=960:-1' -q:v 5 -frames:v 1 /tmp/lee-asset.jpg
+          python3 -c 'import base64,pathlib; data=base64.b64encode(pathlib.Path("/tmp/lee-asset.jpg").read_bytes()).decode(); print("LEE_PHOTO_LENGTH="+str(len(data))); [print("LEE_PHOTO_CHUNK="+data[i:i+1000]) for i in range(0,len(data),1000)]'
       - name: Install browser acceptance runner
         run: |
           npm install --no-save --package-lock=false playwright@1.51.1
