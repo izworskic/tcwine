@@ -121,7 +121,7 @@ export default function Planner({
 
     let routeGeneration = 0;
     let activeCluster = "all";
-    let inspectedId=null, routePending=false, lastScope=null, regionalBounds=[];
+    let inspectedId=null, routePending=false, pendingBuildSource=null, lastScope=null, regionalBounds=[];
     const regionalMarkers=new Map();
     function currentWinePlan(){
       return normalizeWinePlan({
@@ -155,7 +155,7 @@ export default function Planner({
       state.selected = clean.selected.slice();
       state.mode = "choose";
       state.scheduled = null;
-      inspectedId=null; routePending=false; lastScope=null;
+      inspectedId=null; routePending=false; pendingBuildSource=null; lastScope=null;
       activeCluster = "all"; state.intent = null; state.auto = false; state.notice = ""; state.must = {dog:false,food:false,view:false}; state.userMust = {};
       routeGeneration++;
       return true;
@@ -370,7 +370,7 @@ export default function Planner({
         context: analyticsContext,
       });
       if(regionalLanding){
-        if(!state.selected.length){ routePending=false;state.scheduled=null;state.mode="choose";renderPanel();drawMap(); }
+        if(!state.selected.length){ routePending=false;pendingBuildSource=null;state.scheduled=null;state.mode="choose";renderPanel();drawMap(); }
         else if(state.mode==="day"||routePending){buildDay();}
         else {renderPanel();drawMap();}
         return;
@@ -420,7 +420,7 @@ export default function Planner({
     function reflow(source="recalculated"){
       if(state.intent && state.auto){
         if(rerunIntent()){ buildDay(source); return; }
-        routeGeneration++; routePending=false; state.scheduled=null; state.mode="choose"; state.notice="Nothing fits those choices on that day. Try another day, an earlier start, or fewer must-haves."; renderPanel(); drawMap(); return;
+        routeGeneration++; routePending=false; pendingBuildSource=null; state.scheduled=null; state.mode="choose"; state.notice="Nothing fits those choices on that day. Try another day, an earlier start, or fewer must-haves."; renderPanel(); drawMap(); return;
       }
       if(state.mode==="day") buildDay(); else { renderPanel(); drawMap(); }
     }
@@ -443,7 +443,7 @@ export default function Planner({
       trackWineEvent("wine_intent_chosen",{ context:analyticsContext, intent:id });
       syncControlsFromState(); setHero(intent.photo);
       state.focusPlan=!regionalLanding;
-      if(regionalLanding){inspectedId=null;routePending=false;}
+      if(regionalLanding){inspectedId=null;routePending=false;pendingBuildSource=null;}
       reflow("intent");
     }
     function focusPlan(){
@@ -549,10 +549,11 @@ export default function Planner({
     async function buildDay(source="recalculated"){
       readBuildControls();
       const request = ++routeGeneration;
-      if(!state.selected.length){if(regionalLanding){routePending=false;state.scheduled=null;state.mode="choose";renderPanel();drawMap();}return;}
+      if(!state.selected.length){if(regionalLanding){routePending=false;pendingBuildSource=null;state.scheduled=null;state.mode="choose";renderPanel();drawMap();}return;}
       const snapshot = JSON.stringify(currentWinePlan());
       const ordered = twoOpt(state.selected);
       if(regionalLanding){
+        if(["manual","intent"].includes(source))pendingBuildSource=source;
         routePending=true;state.scheduled=null;state.mode="day";renderPanel();drawMap();
         // Coalesce rapid edits; never show a timed result for obsolete selections.
         await new Promise(resolve=>setTimeout(resolve,180));
@@ -587,7 +588,8 @@ export default function Planner({
         scheduled.conflicts=unique(droppedConflicts);
         scheduled.overflow=unique(droppedOverflow);
       }
-      routePending=false;
+      const completedSource=regionalLanding?(pendingBuildSource||source):source;
+      routePending=false;pendingBuildSource=null;
       state.scheduled = scheduled;
       state.scheduled.geometry = geometry;
       state.scheduled.routed = !!geometry;
@@ -601,7 +603,7 @@ export default function Planner({
         ...(regionalLanding ? {cluster:activeCluster,intent:state.intent} : {}),
         conflictCount: state.scheduled.conflicts.length + state.scheduled.overflow.length,
       });
-      if(regionalLanding && ["manual","intent"].includes(source) && state.scheduled.fits.length>=2 && (!state.doneBy || state.scheduled.endTime+state.scheduled.returnLeg<=toMin(state.doneBy))){
+      if(regionalLanding && ["manual","intent"].includes(completedSource) && state.scheduled.fits.length>=2 && (!state.doneBy || state.scheduled.endTime+state.scheduled.returnLeg<=toMin(state.doneBy))){
         trackWineEvent("wine_itinerary_built",{context:analyticsContext,cluster:activeCluster,intent:state.intent,routeMode:geometry?"routed":"estimated",stopCount:state.scheduled.fits.length,conflictCount:state.scheduled.conflicts.length+state.scheduled.overflow.length});
       }
       state.mode = "day"; renderPanel(); drawMap(); renderMyWineDay();
@@ -697,10 +699,11 @@ export default function Planner({
       const v=inspectedId&&byId(inspectedId);
       if(!v||!regionalMarkers.has(v.id)){card.hidden=true;card.innerHTML="";inspectedId=null;return;}
       const selected=state.selected.includes(v.id), w=windowFor(v,dayName(state.date),state.date);
-      const prior=card.querySelector("[data-inspect-toggle]")===document.activeElement;
+      const active=document.activeElement;
+      const prior=card.contains(active)?active.matches("[data-inspect-toggle]")?"[data-inspect-toggle]":active.matches("[data-inspect-close]")?"[data-inspect-close]":active.matches("a")?"a":null:null;
       card.hidden=false;
-      card.innerHTML=`<div class="lee-place-heading"><div><strong>${v.name}</strong><span>${v.town} · ${v.isPoi?POI_KIND_LABEL[v.kind]:v.beverages.map(b=>BEV_LABEL[b]).join(" / ")}</span></div><button type="button" data-inspect-close aria-label="Close place details">×</button></div><div class="lee-place-meta">${v.needsHours?"Hours vary · call ahead":w?"Posted hours · "+pretty(w.open)+"–"+pretty(w.close):"Closed on selected date"} · about ${v.dwellMinutes} min</div><div class="lee-place-actions"><button type="button" class="lee-place-add" data-inspect-toggle="${v.id}" aria-pressed="${selected}">${selected?"✓ In my day · Remove":"+ Add to my day"}</button>${v.category==="winery"?`<a href="/winery/${v.id}">Details</a>`:v.website?`<a href="${v.website}" target="_blank" rel="noopener noreferrer">Details</a>`:""}</div>`;
-      if(prior)card.querySelector("[data-inspect-toggle]")?.focus({preventScroll:true});
+      const content=`<div class="lee-place-heading"><div><strong>${v.name}</strong><span>${v.town} · ${v.isPoi?POI_KIND_LABEL[v.kind]:v.beverages.map(b=>BEV_LABEL[b]).join(" / ")}</span></div><button type="button" data-inspect-close aria-label="Close place details">×</button></div><div class="lee-place-meta">${v.needsHours?"Hours vary · call ahead":w?"Posted hours · "+pretty(w.open)+"–"+pretty(w.close):"Closed on selected date"} · about ${v.dwellMinutes} min</div><div class="lee-place-actions"><button type="button" class="lee-place-add" data-inspect-toggle="${v.id}" aria-pressed="${selected}">${selected?"✓ In my day · Remove":"+ Add to my day"}</button>${v.category==="winery"?`<a href="/winery/${v.id}">Details</a>`:v.website?`<a href="${v.website}" target="_blank" rel="noopener noreferrer">Details</a>`:""}</div>`;
+      if(card.innerHTML!==content){card.innerHTML=content;if(prior)card.querySelector(prior)?.focus({preventScroll:true});}
     }
     function inspectRegional(id,focus=false){
       if(!regionalMarkers.has(id))return;
@@ -726,7 +729,7 @@ export default function Planner({
           marker.on("click",e=>{if(e.originalEvent)L.DomEvent.stopPropagation(e.originalEvent);inspectRegional(id,e.originalEvent?.type==="keypress");});
           marker.addTo(dotsLayer);entry={marker,key};regionalMarkers.set(id,entry);markerById[id]=marker;
         }else if(entry.key!==key){entry.marker.setIcon(icon);entry.marker.setZIndexOffset(focus?500:picked?200:0);entry.key=key;}
-        const el=entry.marker.getElement();if(el){el.dataset.venueId=id;el.setAttribute("aria-label",v.name+(picked?", selected":""));el.setAttribute("aria-expanded",String(focus));el.setAttribute("aria-controls","leePlaceDetail");}
+        const el=entry.marker.getElement();if(el){el.dataset.venueId=id;el.setAttribute("aria-label",v.name+(picked?", selected":""));el.setAttribute("aria-expanded",String(focus));el.setAttribute("aria-controls","leePlaceDetail");el.setAttribute("role","button");el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();inspectRegional(id,true);}};}
         if(!scopeForBounds()||inCluster(v,activeCluster))bounds.push([v.lat,v.lng]);
       }
       routeLayer.clearLayers();
@@ -1071,7 +1074,7 @@ export default function Planner({
         if(t.id==="buildBtn2") return buildDay("manual");
         if(t.id==="suggestBtn") return suggest();
         if(t.id==="sightBtn") return addSightAlongWay();
-        if(t.id==="backBtn"){ routeGeneration++; routePending=false; state.mode="choose";state.scheduled=null; renderPanel(); drawMap(); return; }
+        if(t.id==="backBtn"){ routeGeneration++; routePending=false; pendingBuildSource=null; state.mode="choose";state.scheduled=null; renderPanel(); drawMap(); return; }
         if(t.id==="sharePlanBtn") return shareExactWinePlan();
       if(t.id==="savePlanBtn") return saveCurrentWinePlan();
       if(t.id==="shareBtn") return copyShare();

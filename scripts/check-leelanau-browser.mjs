@@ -154,14 +154,30 @@ try{
    await ip.locator("#leePlaceDetail [data-inspect-toggle]").click();
    assert.match(await ip.locator("#leeDayStatus").innerText(),/2 selected/);
    await ip.screenshot({path:out+"/fluid-"+width+"-selection.png",animations:"disabled"});
+   // Hold the first road response while a rapid replacement occurs. The explicit
+   // conversion belongs to the completed replacement, not the canceled request.
+   let requests=0,releaseFirst;
+   const firstResponse=new Promise(resolve=>{releaseFirst=resolve});
+   await ip.route("**/api/route",async route=>{requests++;if(requests===1)await firstResponse;await route.fulfill({status:503,body:"interaction fixture"});});
    await ip.locator("#leeDayAction").click();
+   await ip.waitForFunction(()=>document.querySelector("#leeDayStatus").textContent.includes("Updating"));
+   await ip.waitForTimeout(250);
+   await ip.locator("#leePlaceDetail [data-inspect-toggle]").click();
+   await ip.locator("#leePlaceDetail [data-inspect-toggle]").click();
+   await ip.locator("#leePlaceDetail a").focus();
+   releaseFirst();
    await ip.locator("#plan .summary").waitFor();
+   assert.equal(await ip.locator("#leePlaceDetail a").evaluate(el=>el===document.activeElement),true,"Details focus lost after route update");
+   const conversions=await ip.evaluate(()=>Array.from(window.dataLayer||[],x=>Array.from(x)).filter(x=>x[0]==="event"&&x[1]==="wine_itinerary_built").length);
+   assert.equal(conversions,1,"explicit itinerary conversion lost or duplicated");
    assert.equal(await ip.locator("#plan [data-row]").count(),2);
    assert.deepEqual(await camera(),original,"building moved camera");
    assert.ok(await ip.locator("#map [data-venue-id]").count()>2,"exploration pins disappeared");
    await second.focus();await second.press("Enter");
    await ip.locator("#leePlaceDetail [data-inspect-toggle]").click();
+   await ip.locator("#leePlaceDetail [data-inspect-close]").focus();
    await ip.waitForFunction(()=>document.querySelectorAll("#plan [data-row]").length===1);
+   assert.equal(await ip.locator("#leePlaceDetail [data-inspect-close]").evaluate(el=>el===document.activeElement),true,"Close focus lost during route update");
    assert.equal(await ip.locator("#plan [data-row]").getAttribute("data-row"),"black-star-farms-suttons-bay");
    assert.deepEqual(await camera(),original,"editing moved camera");
    await ip.locator("#leePlaceDetail [data-inspect-toggle]").focus();
