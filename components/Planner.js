@@ -121,6 +121,8 @@ export default function Planner({
 
     let routeGeneration = 0;
     let activeCluster = "all";
+    let inspectedId=null, routePending=false, lastScope=null, regionalBounds=[];
+    const regionalMarkers=new Map();
     function currentWinePlan(){
       return normalizeWinePlan({
         origin: state.origin,
@@ -153,6 +155,7 @@ export default function Planner({
       state.selected = clean.selected.slice();
       state.mode = "choose";
       state.scheduled = null;
+      inspectedId=null; routePending=false; lastScope=null;
       activeCluster = "all"; state.intent = null; state.auto = false; state.notice = ""; state.must = {dog:false,food:false,view:false}; state.userMust = {};
       routeGeneration++;
       return true;
@@ -366,6 +369,12 @@ export default function Planner({
         area: item.area,
         context: analyticsContext,
       });
+      if(regionalLanding){
+        if(!state.selected.length){ routePending=false;state.scheduled=null;state.mode="choose";renderPanel();drawMap(); }
+        else if(state.mode==="day"||routePending){buildDay();}
+        else {renderPanel();drawMap();}
+        return;
+      }
       if(state.mode==="day"){ buildDay(); }
       else { renderPanel(); drawMap(); if(!wasIn){ const m=markerById[id]; if(m && m.openPopup) m.openPopup(); } }
     }
@@ -433,7 +442,8 @@ export default function Planner({
       }
       trackWineEvent("wine_intent_chosen",{ context:analyticsContext, intent:id });
       syncControlsFromState(); setHero(intent.photo);
-      state.focusPlan=true;
+      state.focusPlan=!regionalLanding;
+      if(regionalLanding) inspectedId=null;
       reflow("intent");
     }
     function focusPlan(){
@@ -539,9 +549,15 @@ export default function Planner({
     async function buildDay(source="recalculated"){
       readBuildControls();
       const request = ++routeGeneration;
-      if(!state.selected.length) return;
+      if(!state.selected.length){if(regionalLanding){routePending=false;state.scheduled=null;state.mode="choose";renderPanel();drawMap();}return;}
       const snapshot = JSON.stringify(currentWinePlan());
       const ordered = twoOpt(state.selected);
+      if(regionalLanding){
+        routePending=true;state.scheduled=null;state.mode="day";renderPanel();drawMap();
+        // Coalesce rapid edits; never show a timed result for obsolete selections.
+        await new Promise(resolve=>setTimeout(resolve,180));
+        if(request!==routeGeneration||snapshot!==JSON.stringify(currentWinePlan())) return;
+      }
       const route = await fetchRoute(ordered);
       if(request !== routeGeneration || snapshot !== JSON.stringify(currentWinePlan())) return;
       let legDur=null, geometry=null;
@@ -571,6 +587,7 @@ export default function Planner({
         scheduled.conflicts=unique(droppedConflicts);
         scheduled.overflow=unique(droppedOverflow);
       }
+      routePending=false;
       state.scheduled = scheduled;
       state.scheduled.geometry = geometry;
       state.scheduled.routed = !!geometry;
@@ -590,7 +607,7 @@ export default function Planner({
       state.mode = "day"; renderPanel(); drawMap(); renderMyWineDay();
       if(state.focusPlan){ state.focusPlan=false; focusPlan(); }
     }
-    function removeAndRebuild(id){ routeGeneration++; state.selected = state.selected.filter((x)=>x!==id); if(state.selected.length) buildDay(); else { state.mode="choose"; renderPanel(); drawMap(); } }
+    function removeAndRebuild(id){ if(regionalLanding){toggleSelect(id);return;} routeGeneration++; state.selected = state.selected.filter((x)=>x!==id); if(state.selected.length) buildDay(); else { state.mode="choose"; renderPanel(); drawMap(); } }
 
     function readBuildControls(){
       state.start = document.getElementById("timeInput").value || state.start;
@@ -669,7 +686,70 @@ export default function Planner({
     function draftPin(v, n){
       return L.marker([v.lat,v.lng],{icon:L.divIcon({className:"num-pin draft"+(v.isPoi?" poi":""),html:`<span style="border-color:${accent(v)};color:${accent(v)}">${n}</span>`,iconSize:[26,26],iconAnchor:[13,13]})});
     }
+    function renderRegionalChrome(){
+      if(!regionalLanding)return;
+      const status=document.getElementById("leeDayStatus"), action=document.getElementById("leeDayAction");
+      const n=state.selected.length, fits=state.scheduled?.fits.length||0;
+      if(status)status.textContent=routePending?"Updating your day…":state.mode==="day"&&state.scheduled?fits+" of "+n+" stops fit · "+(state.scheduled.routed?"road route":"estimated route"):n?n+" selected · "+draftDriveMin(draftOrder())+" min estimated driving":"Choose a place to start";
+      if(action){action.disabled=!n||routePending;action.textContent=state.mode==="day"?"View my day":"Build my day";}
+      const card=document.getElementById("leePlaceDetail");
+      if(!card)return;
+      const v=inspectedId&&byId(inspectedId);
+      if(!v||!regionalMarkers.has(v.id)){card.hidden=true;card.innerHTML="";inspectedId=null;return;}
+      const selected=state.selected.includes(v.id), w=windowFor(v,dayName(state.date),state.date);
+      const prior=card.querySelector("[data-inspect-toggle]")===document.activeElement;
+      card.hidden=false;
+      card.innerHTML=`<div class="lee-place-heading"><div><strong>${v.name}</strong><span>${v.town} · ${v.isPoi?POI_KIND_LABEL[v.kind]:v.beverages.map(b=>BEV_LABEL[b]).join(" / ")}</span></div><button type="button" data-inspect-close aria-label="Close place details">×</button></div><div class="lee-place-meta">${v.needsHours?"Hours vary · call ahead":w?"Posted hours · "+pretty(w.open)+"–"+pretty(w.close):"Closed on selected date"} · about ${v.dwellMinutes} min</div><div class="lee-place-actions"><button type="button" class="lee-place-add" data-inspect-toggle="${v.id}" aria-pressed="${selected}">${selected?"✓ In my day · Remove":"+ Add to my day"}</button>${v.category==="winery"?`<a href="/winery/${v.id}">Details</a>`:v.website?`<a href="${v.website}" target="_blank" rel="noopener noreferrer">Details</a>`:""}</div>`;
+      if(prior)card.querySelector("[data-inspect-toggle]")?.focus({preventScroll:true});
+    }
+    function inspectRegional(id,focus=false){
+      if(!regionalMarkers.has(id))return;
+      inspectedId=id;drawRegionalMap();
+      flashRow(id);
+      if(focus)document.querySelector("#leePlaceDetail [data-inspect-toggle]")?.focus({preventScroll:true});
+    }
+    function drawRegionalMap(){
+      const order=state.mode==="day"&&state.scheduled&&!routePending?state.scheduled.fits.map(x=>x.id):draftOrder();
+      const selected=new Set(state.selected), fitted=new Set(order);
+      const visible=new Map([...candidates(),...poiCandidates(),...state.selected.map(byId).filter(Boolean)].map(v=>[v.id,v]));
+      for(const [id,entry] of regionalMarkers){if(!visible.has(id)){dotsLayer.removeLayer(entry.marker);regionalMarkers.delete(id);delete markerById[id];}}
+      const o=originPt(), bounds=[];
+      for(const [id,v] of visible){
+        const index=order.indexOf(id), picked=selected.has(id), excluded=picked&&!fitted.has(id), focus=inspectedId===id;
+        const color=accent(v), key=[index,picked,excluded,focus].join("/");
+        const icon=L.divIcon({className:"lee-venue-pin",html:`<span class="lee-pin-dot ${picked?"picked":""} ${excluded?"excluded":""} ${focus?"focused":""}" style="--pin:${color}">${index>=0?index+1:excluded?"!":""}</span>`,iconSize:[32,32],iconAnchor:[16,16]});
+        let entry=regionalMarkers.get(id);
+        if(!entry){
+          const marker=L.marker([v.lat,v.lng],{icon,keyboard:true,title:v.name,alt:v.name,zIndexOffset:picked?200:0});
+          marker._vid=id;
+          marker.on("click",e=>{if(e.originalEvent)L.DomEvent.stopPropagation(e.originalEvent);inspectRegional(id,e.originalEvent?.type==="keypress");});
+          marker.addTo(dotsLayer);entry={marker,key};regionalMarkers.set(id,entry);markerById[id]=marker;
+        }else if(entry.key!==key){entry.marker.setIcon(icon);entry.marker.setZIndexOffset(focus?500:picked?200:0);entry.key=key;}
+        const el=entry.marker.getElement();if(el){el.dataset.venueId=id;el.setAttribute("aria-label",v.name+(picked?", selected":""));el.setAttribute("aria-pressed",String(picked));}
+        bounds.push([v.lat,v.lng]);
+      }
+      routeLayer.clearLayers();
+      if(order.length){
+        const line=[[o.lat,o.lng],...order.map(id=>{const v=byId(id);return [v.lat,v.lng];}),[o.lat,o.lng]];
+        const routed=state.mode==="day"&&!routePending&&state.scheduled?.geometry;
+        if(order.length>1||routed)L.polyline(routed||line,{color:"#2F5A66",weight:routed?4:2.5,opacity:.8,dashArray:routed?null:"5 6",interactive:false}).addTo(routeLayer);
+        L.marker([o.lat,o.lng],{interactive:false,keyboard:false,icon:L.divIcon({className:"origin-pin",html:"●",iconSize:[16,16]})}).addTo(routeLayer);
+      }
+      const scope=clusterById(activeCluster);
+      for(const c of scope?[scope]:CLUSTERS){const a=ORIGINS[c.anchor];if(a)bounds.push([a.lat,a.lng]);}
+      regionalBounds=bounds;
+      const scopeKey=state.area+"/"+activeCluster;
+      if(lastScope!==scopeKey){lastScope=scopeKey;fitRegionalMap(false);}
+      renderRegionalChrome();
+    }
+    function fitRegionalMap(preferDay){
+      const ids=state.mode==="day"&&state.scheduled?state.scheduled.fits.map(x=>x.id):state.selected;
+      const o=originPt();
+      const points=preferDay&&ids.length?[[o.lat,o.lng],...ids.map(id=>{const v=byId(id);return [v.lat,v.lng];})]:regionalBounds;
+      if(points.length)map.fitBounds(L.latLngBounds(points),{padding:[40,40],maxZoom:12,animate:false});
+    }
     function drawMap(){
+      if(regionalLanding){drawRegionalMap();return;}
       dotsLayer.clearLayers(); routeLayer.clearLayers(); clusterLabels.clearLayers(); markerById = {};
       const cand = candidates(); const candIds=new Set(cand.map((v)=>v.id)); const selSet=new Set(state.selected);
       const poiC = poiCandidates(); const poiIds=new Set(poiC.map((p)=>p.id));
@@ -734,10 +814,10 @@ export default function Planner({
       }
       if(latlngs.length){ try{ map.fitBounds(L.latLngBounds(latlngs),{padding:[45,45],maxZoom:12}); }catch(e){} }
     }
-    function locate(id){ const v=byId(id); if(!v) return; map.setView([v.lat,v.lng],12,{animate:true}); const m=markerById[id]; if(m && m.openPopup) m.openPopup(); }
+    function locate(id){ const v=byId(id); if(!v) return; if(regionalLanding){map.panTo([v.lat,v.lng],{animate:false});inspectRegional(id);return;} map.setView([v.lat,v.lng],12,{animate:true}); const m=markerById[id]; if(m && m.openPopup) m.openPopup(); }
     function emphasize(id,on){ const m=markerById[id]; if(m && m.setStyle){ m.setStyle(on?{radius:(m._baseR||5)+3,weight:(m._baseW||2)+1}:{radius:m._baseR||5,weight:m._baseW||2}); } }
 
-    function renderPanel(){ state.mode==="day" ? renderDay() : renderChoose(); emitState(); }
+    function renderPanel(){ state.mode==="day" ? renderDay() : renderChoose(); if(regionalLanding)renderRegionalChrome(); emitState(); }
     function grapeChips(){
       const day=dayName(state.date); const count={};
       VENUES.filter((v)=>v.category==="winery" && isOpen(v,day,state.date)).forEach((v)=>v.tags.forEach((t)=>{ if(STYLE_BEV[t]==="wine" && !["broad-lineup","small-batch","dry-whites","dry-reds","aromatic-whites"].includes(t)) count[t]=(count[t]||0)+1; }));
@@ -780,8 +860,7 @@ export default function Planner({
       const plan = document.getElementById("plan");
       const cand = candidates(), poiC = poiCandidates(), selSet = new Set(state.selected);
       const ord = draftOrder(); const est = state.selected.length>=2 ? draftDriveMin(ord) : 0;
-      let html = planExtras() + `<div class="choose-head"><h2>Choose your stops</h2>
-        <p>Tap a pin to see what it is and add it. As you pick, a draft loop is drawn so your stops line up with a route. Then build it and we time everything against real hours.</p></div>`;
+      let html = planExtras() + `<div class="choose-head"><h2>${regionalLanding?"Explore places":"Choose your stops"}</h2><p>${regionalLanding?"Tap a place on the map or add it from this list. Build your day when you’re ready.":"Tap a pin to see what it is and add it. As you pick, a draft loop is drawn so your stops line up with a route. Then build it and we time everything against real hours."}</p></div>`;
       if(!state.selected.length && !regionalLanding){
         html += `<div class="starters"><div class="starters-h">New to the area? Start with a day, then make it your own.</div>`;
         STARTERS.forEach((s)=>{ html += `<button class="starter" data-starter="${s.id}">
@@ -822,7 +901,8 @@ export default function Planner({
 
     function renderDay(){
       const plan = document.getElementById("plan"), s = state.scheduled;
-      let html = `<button id="backBtn" class="back">← Edit stops</button>` + planExtras();
+      let html = `<button id="backBtn" class="back">${regionalLanding?"Explore more places":"← Edit stops"}</button>` + planExtras();
+      if(regionalLanding&&routePending){plan.innerHTML=html+'<div class="lee-route-pending" role="status">Updating your day and checking posted hours…</div>';return;}
       if(!s || !s.fits.length){
         html += `<div class="empty"><p class="warn">None of your stops fit on ${dayName(state.date)} from ${pretty(toMin(state.start))}.</p>`;
         if(s && s.conflicts.length) html += `<p>Closed when you'd arrive: ${s.conflicts.map((c)=>byId(c.id).name).join(", ")}.</p>`;
@@ -971,8 +1051,10 @@ export default function Planner({
       const clusterGroup=document.getElementById("leeClusters");
       if(clusterGroup) clusterGroup.onclick=(e)=>{const b=e.target.closest("[data-cluster]");if(!b)return;const id=b.dataset.cluster;if(id!=="all"&&!clusterById(id))return;
         if(id===activeCluster && state.area==="leelanau")return;
-        routeGeneration++;activeCluster=id;state.area="leelanau";state.auto=false;state.intent=null;state.must={dog:false,food:false,view:false};state.userMust={};state.mode="choose";state.scheduled=null;state.notice="";
-        syncControlsFromState();renderPanel();drawMap();
+        routeGeneration++;activeCluster=id;state.area="leelanau";state.auto=false;state.intent=null;state.must={dog:false,food:false,view:false};state.userMust={};state.notice="";
+        if(routePending){routePending=false;state.mode="choose";state.scheduled=null;}
+        if(state.mode==="day"){state.mode="choose";state.scheduled=null;}
+        inspectedId=null;syncControlsFromState();renderPanel();drawMap();
         trackWineEvent("wine_cluster_selected",{context:analyticsContext,cluster:id});
       };
       const ich=document.getElementById("intentChips"); if(ich) ich.onclick=(e)=>{ const b=e.target.closest("[data-intent]"); if(b) applyIntent(b.dataset.intent); };
@@ -989,7 +1071,7 @@ export default function Planner({
         if(t.id==="buildBtn2") return buildDay("manual");
         if(t.id==="suggestBtn") return suggest();
         if(t.id==="sightBtn") return addSightAlongWay();
-        if(t.id==="backBtn"){ routeGeneration++; state.mode="choose"; renderPanel(); drawMap(); return; }
+        if(t.id==="backBtn"){ routeGeneration++; routePending=false; state.mode="choose";state.scheduled=null; renderPanel(); drawMap(); return; }
         if(t.id==="sharePlanBtn") return shareExactWinePlan();
       if(t.id==="savePlanBtn") return saveCurrentWinePlan();
       if(t.id==="shareBtn") return copyShare();
@@ -998,6 +1080,13 @@ export default function Planner({
       plan.onmouseover=(e)=>{ const r=e.target.closest("[data-toggle],[data-row],[data-locate]"); if(!r) return; emphasize(r.dataset.toggle||r.dataset.row||r.dataset.locate,true); };
       plan.onmouseout=(e)=>{ const r=e.target.closest("[data-toggle],[data-row],[data-locate]"); if(!r) return; emphasize(r.dataset.toggle||r.dataset.row||r.dataset.locate,false); };
       document.getElementById("map").onclick=(e)=>{ if(e.target.dataset && e.target.dataset.toggle) toggleSelect(e.target.dataset.toggle); };
+      if(regionalLanding){
+        const card=document.getElementById("leePlaceDetail");
+        card.onclick=e=>{const t=e.target.closest("button");if(!t)return;if(t.hasAttribute("data-inspect-close")){const id=inspectedId;inspectedId=null;drawMap();regionalMarkers.get(id)?.marker.getElement()?.focus({preventScroll:true});}else if(t.dataset.inspectToggle)toggleSelect(t.dataset.inspectToggle);};
+        card.onkeydown=e=>{if(e.key==="Escape"){e.preventDefault();card.querySelector("[data-inspect-close]")?.click();}};
+        document.getElementById("leeFitMap").onclick=()=>fitRegionalMap(state.selected.length>0);
+        document.getElementById("leeDayAction").onclick=()=>{if(state.mode==="day"&&!routePending){document.getElementById("plan").scrollIntoView({block:"start",behavior:"instant"});}else buildDay("manual");};
+      }
 
       const myShell=document.getElementById("myWineDayShell");
       const myDrawer=document.getElementById("myWineDayDrawer");
@@ -1112,7 +1201,8 @@ export default function Planner({
         <div id="main" className="lee-workspace" aria-label="Leelanau map and day planner">
           <div className="lee-map-column">
             {clusterPanel}
-            <div id="map" aria-label="Interactive tasting and sightseeing map"></div>
+            <div className="lee-map-stage"><div id="map" role="group" aria-label="Interactive tasting and sightseeing map"></div><button id="leeFitMap" type="button" className="lee-fit-map">Fit map</button><section id="leePlaceDetail" className="lee-place-detail" aria-label="Selected place details" hidden></section></div>
+            <div className="lee-day-dock"><div><strong>My wine day</strong><span id="leeDayStatus" role="status" aria-live="polite">Choose a place to start</span></div><button id="leeDayAction" type="button" disabled>Build my day</button></div>
             <div className="lee-map-key" aria-label="Map legend">
               <span><i style={{borderColor:"var(--wine)"}}/> Wine</span>
               <span><i style={{borderColor:"var(--cider)"}}/> Cider</span>
