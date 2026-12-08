@@ -187,6 +187,44 @@ try{
    facts.push({mode:"continuous_map_edit",width,stableCamera:true,stableMarker:true,retainedCandidates:true,keyboardDismiss:true});
    await ic.close();
  }
+ // Real tiles plus a native touch/pointer gesture. Pick a marker whose center
+ // is actually hit-testable; no force-clicks, dispatchEvent or direct callbacks.
+ for(const width of [390,1440]){
+   const tc=await browser.newContext({viewport:{width,height:900},timezoneId:"America/Detroit",hasTouch:width===390});
+   const tp=await tc.newPage();
+   tp.on("pageerror",e=>errors.push(String(e)));
+   await tp.route(/googletagmanager|google-analytics|doubleclick|googlesyndication|\/_vercel\/insights|network-ads-v1/,r=>r.abort());
+   await tp.route("**/api/route",r=>r.fulfill({status:503,body:"pointer fixture"}));
+   await tp.goto(base+path,{waitUntil:"domcontentloaded",timeout:45000});
+   await tp.locator("#plan .match-count").waitFor();
+   await tp.locator("#dateInput").fill("2026-12-12");
+   await tp.locator('[data-cluster="suttons-bay"]').click();
+   await tp.locator("#map").scrollIntoViewIfNeeded();
+   await tp.waitForFunction(()=>{const tiles=[...document.querySelectorAll("#map .leaflet-tile")];return tiles.length&&tiles.every(t=>t.complete&&t.naturalWidth>0)},{},{timeout:20000});
+   const target=await tp.evaluate(()=>{
+     const map=document.querySelector("#map").getBoundingClientRect();
+     for(const el of document.querySelectorAll("#map [data-venue-id]")){
+       const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+       if(x>map.left+50&&x<map.right-50&&y>map.top+40&&y<map.bottom-40&&y<innerHeight&&document.elementFromPoint(x,y)?.closest("[data-venue-id]")===el)return {id:el.dataset.venueId,x,y};
+     }
+     return null;
+   });
+   assert.ok(target,"no naturally tappable pin");
+   const marker=tp.locator('[data-venue-id="'+target.id+'"]');
+   const camera=()=>tp.locator("#map .leaflet-map-pane").evaluate(e=>e.style.transform);
+   const before=await camera();
+   if(width===390)await tp.touchscreen.tap(target.x,target.y);else await tp.mouse.click(target.x,target.y);
+   await tp.locator("#leePlaceDetail").waitFor();
+   assert.equal(await tp.locator("#leePlaceDetail [data-inspect-toggle]").getAttribute("data-inspect-toggle"),target.id);
+   if(width===390)await tp.locator("#leePlaceDetail [data-inspect-toggle]").tap();else await tp.locator("#leePlaceDetail [data-inspect-toggle]").click();
+   assert.match(await tp.locator("#leeDayStatus").innerText(),/1 selected/);
+   assert.equal(await marker.getAttribute("aria-expanded"),"true");
+   assert.equal(await camera(),before,"native tap/click changed camera");
+   await tp.locator("#map").scrollIntoViewIfNeeded();
+   await tp.screenshot({path:out+"/native-"+width+"-place.png",animations:"disabled"});
+   facts.push({mode:"native_pointer_real_tiles",width,id:target.id,stableCamera:true});
+   await tc.close();
+ }
  assert.deepEqual(errors,[],"uncaught browser errors");
  assert.deepEqual(liveAssetFailures,[],"real photograph or map tile delivery failed");
 } finally{
