@@ -128,6 +128,49 @@ try{
  assert.match(await rp.locator("#plan .dropped").innerText(),/Hop Lot/i);
  facts.push({mode:"rejected_stop_return_regression",retained});
  await regression.ctx.close();
+ // A map-led planning journey: native marker identity, stable viewport, no modal,
+ // draft -> route -> continuous edit, stale response protection, and keyboard dismissal.
+ for(const width of [390,1440]){
+   const {ctx:ic,p:ip}=await open(width,844,{offline:true});
+   await ip.locator("#dateInput").fill("2026-12-12");
+   await ip.locator("#timeInput").fill("11:00");
+   await ip.locator("#originSelect").selectOption("Suttons Bay");
+   await ip.locator('[data-cluster="suttons-bay"]').click();
+   const first=ip.locator('#map [data-venue-id="black-star-farms-suttons-bay"]');
+   const second=ip.locator('#map [data-venue-id="mawby"]');
+   await first.scrollIntoViewIfNeeded();
+   await ip.evaluate(()=>{window.__originalPin=document.querySelector('[data-venue-id="black-star-farms-suttons-bay"]');});
+   const camera=()=>ip.evaluate(()=>{const m=document.querySelector("#map .leaflet-map-pane"),tile=document.querySelector("#map .leaflet-tile-pane");return [m.style.transform,tile.style.transform,...[...tile.querySelectorAll(".leaflet-tile-container")].map(x=>x.style.transform)]});
+   const original=await camera();
+   await first.focus();await first.press("Enter");
+   await ip.locator("#leePlaceDetail").waitFor();
+   assert.match(await ip.locator("#leePlaceDetail").innerText(),/Black Star Farms/i);
+   await ip.locator("#leePlaceDetail [data-inspect-toggle]").click();
+   assert.match(await ip.locator("#leeDayStatus").innerText(),/1 selected/);
+   assert.equal(await ip.evaluate(()=>window.__originalPin===document.querySelector('[data-venue-id="black-star-farms-suttons-bay"]')),true,"marker DOM replaced");
+   assert.deepEqual(await camera(),original,"selection moved camera");
+   await ip.locator("#leePlaceDetail [data-inspect-close]").click();
+   await second.focus();await second.press("Enter");
+   await ip.locator("#leePlaceDetail [data-inspect-toggle]").click();
+   assert.match(await ip.locator("#leeDayStatus").innerText(),/2 selected/);
+   await ip.screenshot({path:out+"/fluid-"+width+"-selection.png",animations:"disabled"});
+   await ip.locator("#leeDayAction").click();
+   await ip.locator("#plan .summary").waitFor();
+   assert.equal(await ip.locator("#plan [data-row]").count(),2);
+   assert.deepEqual(await camera(),original,"building moved camera");
+   assert.ok(await ip.locator("#map [data-venue-id]").count()>2,"exploration pins disappeared");
+   await second.focus();await second.press("Enter");
+   await ip.locator("#leePlaceDetail [data-inspect-toggle]").click();
+   await ip.waitForFunction(()=>document.querySelectorAll("#plan [data-row]").length===1);
+   assert.equal(await ip.locator("#plan [data-row]").getAttribute("data-row"),"black-star-farms-suttons-bay");
+   assert.deepEqual(await camera(),original,"editing moved camera");
+   await ip.locator("#leePlaceDetail [data-inspect-toggle]").focus();
+   await ip.keyboard.press("Escape");
+   assert.equal(await ip.locator("#leePlaceDetail").isVisible(),false);
+   assert.equal(await second.evaluate(e=>e===document.activeElement),true);
+   facts.push({mode:"continuous_map_edit",width,stableCamera:true,stableMarker:true,retainedCandidates:true,keyboardDismiss:true});
+   await ic.close();
+ }
  assert.deepEqual(errors,[],"uncaught browser errors");
  assert.deepEqual(liveAssetFailures,[],"real photograph or map tile delivery failed");
 } finally{

@@ -420,7 +420,7 @@ export default function Planner({
     function reflow(source="recalculated"){
       if(state.intent && state.auto){
         if(rerunIntent()){ buildDay(source); return; }
-        routeGeneration++; state.scheduled=null; state.mode="choose"; state.notice="Nothing fits those choices on that day. Try another day, an earlier start, or fewer must-haves."; renderPanel(); drawMap(); return;
+        routeGeneration++; routePending=false; state.scheduled=null; state.mode="choose"; state.notice="Nothing fits those choices on that day. Try another day, an earlier start, or fewer must-haves."; renderPanel(); drawMap(); return;
       }
       if(state.mode==="day") buildDay(); else { renderPanel(); drawMap(); }
     }
@@ -443,7 +443,7 @@ export default function Planner({
       trackWineEvent("wine_intent_chosen",{ context:analyticsContext, intent:id });
       syncControlsFromState(); setHero(intent.photo);
       state.focusPlan=!regionalLanding;
-      if(regionalLanding) inspectedId=null;
+      if(regionalLanding){inspectedId=null;routePending=false;}
       reflow("intent");
     }
     function focusPlan(){
@@ -708,6 +708,7 @@ export default function Planner({
       flashRow(id);
       if(focus)document.querySelector("#leePlaceDetail [data-inspect-toggle]")?.focus({preventScroll:true});
     }
+    function scopeForBounds(){return state.area==="leelanau"&&clusterById(activeCluster);}
     function drawRegionalMap(){
       const order=state.mode==="day"&&state.scheduled&&!routePending?state.scheduled.fits.map(x=>x.id):draftOrder();
       const selected=new Set(state.selected), fitted=new Set(order);
@@ -720,13 +721,13 @@ export default function Planner({
         const icon=L.divIcon({className:"lee-venue-pin",html:`<span class="lee-pin-dot ${picked?"picked":""} ${excluded?"excluded":""} ${focus?"focused":""}" style="--pin:${color}">${index>=0?index+1:excluded?"!":""}</span>`,iconSize:[32,32],iconAnchor:[16,16]});
         let entry=regionalMarkers.get(id);
         if(!entry){
-          const marker=L.marker([v.lat,v.lng],{icon,keyboard:true,title:v.name,alt:v.name,zIndexOffset:picked?200:0});
+          const marker=L.marker([v.lat,v.lng],{icon,keyboard:true,autoPanOnFocus:false,title:v.name,alt:v.name,zIndexOffset:focus?500:picked?200:0});
           marker._vid=id;
           marker.on("click",e=>{if(e.originalEvent)L.DomEvent.stopPropagation(e.originalEvent);inspectRegional(id,e.originalEvent?.type==="keypress");});
           marker.addTo(dotsLayer);entry={marker,key};regionalMarkers.set(id,entry);markerById[id]=marker;
         }else if(entry.key!==key){entry.marker.setIcon(icon);entry.marker.setZIndexOffset(focus?500:picked?200:0);entry.key=key;}
-        const el=entry.marker.getElement();if(el){el.dataset.venueId=id;el.setAttribute("aria-label",v.name+(picked?", selected":""));el.setAttribute("aria-pressed",String(picked));}
-        bounds.push([v.lat,v.lng]);
+        const el=entry.marker.getElement();if(el){el.dataset.venueId=id;el.setAttribute("aria-label",v.name+(picked?", selected":""));el.setAttribute("aria-expanded",String(focus));el.setAttribute("aria-controls","leePlaceDetail");}
+        if(!scopeForBounds()||inCluster(v,activeCluster))bounds.push([v.lat,v.lng]);
       }
       routeLayer.clearLayers();
       if(order.length){
@@ -735,8 +736,8 @@ export default function Planner({
         if(order.length>1||routed)L.polyline(routed||line,{color:"#2F5A66",weight:routed?4:2.5,opacity:.8,dashArray:routed?null:"5 6",interactive:false}).addTo(routeLayer);
         L.marker([o.lat,o.lng],{interactive:false,keyboard:false,icon:L.divIcon({className:"origin-pin",html:"●",iconSize:[16,16]})}).addTo(routeLayer);
       }
-      const scope=clusterById(activeCluster);
-      for(const c of scope?[scope]:CLUSTERS){const a=ORIGINS[c.anchor];if(a)bounds.push([a.lat,a.lng]);}
+      const scope=scopeForBounds();
+      for(const c of scope?[scope]:state.area==="leelanau"?CLUSTERS:[]){const a=ORIGINS[c.anchor];if(a)bounds.push([a.lat,a.lng]);}
       regionalBounds=bounds;
       const scopeKey=state.area+"/"+activeCluster;
       if(lastScope!==scopeKey){lastScope=scopeKey;fitRegionalMap(false);}
@@ -1046,15 +1047,14 @@ export default function Planner({
       document.getElementById("dateInput").onchange=(e)=>{ state.date=e.target.value||state.date; refreshChoose(); };
       document.getElementById("timeInput").onchange=(e)=>{ state.start=e.target.value||state.start; if(state.intent && state.auto) reflow(); else if(state.mode==="day") buildDay(); };
       document.getElementById("doneByInput").onchange=(e)=>{ state.doneBy=e.target.value; if(state.mode==="day") buildDay(); };
-      document.getElementById("ddToggle").onchange=()=>{ if(state.mode==="day") renderDay(); };
+      document.getElementById("ddToggle").onchange=(e)=>{ if(regionalLanding){state.dd=e.target.checked;if(routePending){buildDay();return;}renderPanel();}else if(state.mode==="day") renderDay(); };
       document.getElementById("stopsInput").onchange=(e)=>{ state.suggestN=Math.min(6,Math.max(2,parseInt(e.target.value||"3",10))); if(state.mode==="choose") renderPanel(); };
       const clusterGroup=document.getElementById("leeClusters");
       if(clusterGroup) clusterGroup.onclick=(e)=>{const b=e.target.closest("[data-cluster]");if(!b)return;const id=b.dataset.cluster;if(id!=="all"&&!clusterById(id))return;
         if(id===activeCluster && state.area==="leelanau")return;
         routeGeneration++;activeCluster=id;state.area="leelanau";state.auto=false;state.intent=null;state.must={dog:false,food:false,view:false};state.userMust={};state.notice="";
-        if(routePending){routePending=false;state.mode="choose";state.scheduled=null;}
-        if(state.mode==="day"){state.mode="choose";state.scheduled=null;}
-        inspectedId=null;syncControlsFromState();renderPanel();drawMap();
+        const wasPending=routePending; inspectedId=null;syncControlsFromState();
+        if(wasPending){buildDay();}else{renderPanel();drawMap();}
         trackWineEvent("wine_cluster_selected",{context:analyticsContext,cluster:id});
       };
       const ich=document.getElementById("intentChips"); if(ich) ich.onclick=(e)=>{ const b=e.target.closest("[data-intent]"); if(b) applyIntent(b.dataset.intent); };
