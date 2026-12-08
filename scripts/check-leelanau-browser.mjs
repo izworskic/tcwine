@@ -128,6 +128,103 @@ try{
  assert.match(await rp.locator("#plan .dropped").innerText(),/Hop Lot/i);
  facts.push({mode:"rejected_stop_return_regression",retained});
  await regression.ctx.close();
+ // A map-led planning journey: native marker identity, stable viewport, no modal,
+ // draft -> route -> continuous edit, stale response protection, and keyboard dismissal.
+ for(const width of [390,1440]){
+   const {ctx:ic,p:ip}=await open(width,844,{offline:true});
+   await ip.locator("#dateInput").fill("2026-12-12");
+   await ip.locator("#timeInput").fill("11:00");
+   await ip.locator("#originSelect").selectOption("Suttons Bay");
+   await ip.locator('[data-cluster="suttons-bay"]').click();
+   const first=ip.locator('#map [data-venue-id="black-star-farms-suttons-bay"]');
+   const second=ip.locator('#map [data-venue-id="mawby"]');
+   await first.scrollIntoViewIfNeeded();
+   await ip.evaluate(()=>{window.__originalPin=document.querySelector('[data-venue-id="black-star-farms-suttons-bay"]');});
+   const camera=()=>ip.evaluate(()=>{const m=document.querySelector("#map .leaflet-map-pane"),tile=document.querySelector("#map .leaflet-tile-pane");return [m.style.transform,tile.style.transform,...[...tile.querySelectorAll(".leaflet-tile-container")].map(x=>x.style.transform)]});
+   const original=await camera();
+   await first.focus();await first.press("Enter");
+   await ip.locator("#leePlaceDetail").waitFor();
+   assert.match(await ip.locator("#leePlaceDetail").innerText(),/Black Star Farms/i);
+   await ip.locator("#leePlaceDetail [data-inspect-toggle]").click();
+   assert.match(await ip.locator("#leeDayStatus").innerText(),/1 selected/);
+   assert.equal(await ip.evaluate(()=>window.__originalPin===document.querySelector('[data-venue-id="black-star-farms-suttons-bay"]')),true,"marker DOM replaced");
+   assert.deepEqual(await camera(),original,"selection moved camera");
+   await ip.locator("#leePlaceDetail [data-inspect-close]").click();
+   await second.focus();await second.press("Enter");
+   await ip.locator("#leePlaceDetail [data-inspect-toggle]").click();
+   assert.match(await ip.locator("#leeDayStatus").innerText(),/2 selected/);
+   await ip.screenshot({path:out+"/fluid-"+width+"-selection.png",animations:"disabled"});
+   // Hold the first road response while a rapid replacement occurs. The explicit
+   // conversion belongs to the completed replacement, not the canceled request.
+   let requests=0,releaseFirst;
+   const firstResponse=new Promise(resolve=>{releaseFirst=resolve});
+   await ip.route("**/api/route",async route=>{requests++;if(requests===1)await firstResponse;await route.fulfill({status:503,body:"interaction fixture"});});
+   await ip.locator("#leeDayAction").click();
+   await ip.waitForFunction(()=>document.querySelector("#leeDayStatus").textContent.includes("Updating"));
+   await ip.waitForTimeout(250);
+   await ip.locator("#leePlaceDetail [data-inspect-toggle]").click();
+   await ip.locator("#leePlaceDetail [data-inspect-toggle]").click();
+   await ip.locator("#leePlaceDetail a").focus();
+   releaseFirst();
+   await ip.locator("#plan .summary").waitFor();
+   assert.equal(await ip.locator("#leePlaceDetail a").evaluate(el=>el===document.activeElement),true,"Details focus lost after route update");
+   const conversions=await ip.evaluate(()=>Array.from(window.dataLayer||[],x=>Array.from(x)).filter(x=>x[0]==="event"&&x[1]==="wine_itinerary_built").length);
+   assert.equal(conversions,1,"explicit itinerary conversion lost or duplicated");
+   assert.equal(await ip.locator("#plan [data-row]").count(),2);
+   assert.deepEqual(await camera(),original,"building moved camera");
+   assert.ok(await ip.locator("#map [data-venue-id]").count()>2,"exploration pins disappeared");
+   await second.focus();await second.press("Enter");
+   await ip.locator("#leePlaceDetail [data-inspect-toggle]").click();
+   await ip.locator("#leePlaceDetail [data-inspect-close]").focus();
+   await ip.waitForFunction(()=>document.querySelectorAll("#plan [data-row]").length===1);
+   assert.equal(await ip.locator("#leePlaceDetail [data-inspect-close]").evaluate(el=>el===document.activeElement),true,"Close focus lost during route update");
+   assert.equal(await ip.locator("#plan [data-row]").getAttribute("data-row"),"black-star-farms-suttons-bay");
+   assert.deepEqual(await camera(),original,"editing moved camera");
+   await ip.locator("#leePlaceDetail [data-inspect-toggle]").focus();
+   await ip.keyboard.press("Escape");
+   assert.equal(await ip.locator("#leePlaceDetail").isVisible(),false);
+   assert.equal(await second.evaluate(e=>e===document.activeElement),true);
+   facts.push({mode:"continuous_map_edit",width,stableCamera:true,stableMarker:true,retainedCandidates:true,keyboardDismiss:true});
+   await ic.close();
+ }
+ // Real tiles plus a native touch/pointer gesture. Pick a marker whose center
+ // is actually hit-testable; no force-clicks, dispatchEvent or direct callbacks.
+ for(const width of [390,1440]){
+   const tc=await browser.newContext({viewport:{width,height:900},timezoneId:"America/Detroit",hasTouch:width===390});
+   const tp=await tc.newPage();
+   tp.on("pageerror",e=>errors.push(String(e)));
+   await tp.route(/googletagmanager|google-analytics|doubleclick|googlesyndication|\/_vercel\/insights|network-ads-v1/,r=>r.abort());
+   await tp.route("**/api/route",r=>r.fulfill({status:503,body:"pointer fixture"}));
+   await tp.goto(base+path,{waitUntil:"domcontentloaded",timeout:45000});
+   await tp.locator("#plan .match-count").waitFor();
+   await tp.locator("#dateInput").fill("2026-12-12");
+   await tp.locator('[data-cluster="suttons-bay"]').click();
+   await tp.locator("#map").scrollIntoViewIfNeeded();
+   await tp.waitForFunction(()=>{const tiles=[...document.querySelectorAll("#map .leaflet-tile")];return tiles.length&&tiles.every(t=>t.complete&&t.naturalWidth>0)},{},{timeout:20000});
+   const target=await tp.evaluate(()=>{
+     const map=document.querySelector("#map").getBoundingClientRect();
+     for(const el of document.querySelectorAll("#map [data-venue-id]")){
+       const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+       if(x>map.left+50&&x<map.right-50&&y>map.top+40&&y<map.bottom-40&&y<innerHeight&&document.elementFromPoint(x,y)?.closest("[data-venue-id]")===el)return {id:el.dataset.venueId,x,y};
+     }
+     return null;
+   });
+   assert.ok(target,"no naturally tappable pin");
+   const marker=tp.locator('[data-venue-id="'+target.id+'"]');
+   const camera=()=>tp.locator("#map .leaflet-map-pane").evaluate(e=>e.style.transform);
+   const before=await camera();
+   if(width===390)await tp.touchscreen.tap(target.x,target.y);else await tp.mouse.click(target.x,target.y);
+   await tp.locator("#leePlaceDetail").waitFor();
+   assert.equal(await tp.locator("#leePlaceDetail [data-inspect-toggle]").getAttribute("data-inspect-toggle"),target.id);
+   if(width===390)await tp.locator("#leePlaceDetail [data-inspect-toggle]").tap();else await tp.locator("#leePlaceDetail [data-inspect-toggle]").click();
+   assert.match(await tp.locator("#leeDayStatus").innerText(),/1 selected/);
+   assert.equal(await marker.getAttribute("aria-expanded"),"true");
+   assert.equal(await camera(),before,"native tap/click changed camera");
+   await tp.locator("#map").scrollIntoViewIfNeeded();
+   await tp.screenshot({path:out+"/native-"+width+"-place.png",animations:"disabled"});
+   facts.push({mode:"native_pointer_real_tiles",width,id:target.id,stableCamera:true});
+   await tc.close();
+ }
  assert.deepEqual(errors,[],"uncaught browser errors");
  assert.deepEqual(liveAssetFailures,[],"real photograph or map tile delivery failed");
 } finally{

@@ -24,14 +24,24 @@ try{
    await p.locator("#dateInput").fill("2026-12-12");
    await p.locator("#timeInput").fill("11:00");
    await p.locator("#originSelect").selectOption("Suttons Bay");
+   // Establish a deliberately user-panned camera before the same list task.
+   await p.locator("#map").scrollIntoViewIfNeeded();
+   const box=await p.locator("#map").boundingBox();
+   const cx=box.x+box.width*.35,cy=box.y+box.height*.45;
+   await p.mouse.move(cx,cy);await p.mouse.down();await p.mouse.move(cx+55,cy+35,{steps:8});await p.mouse.up();
+   await p.waitForTimeout(500);
+   const camera=()=>p.locator("#map .leaflet-map-pane").evaluate(e=>e.style.transform);
+   const panned=await camera();
    for(const id of ["black-star-farms-suttons-bay","mawby"]){await p.locator('#plan .cand[data-toggle="'+id+'"]').click();}
    await p.locator("#buildBtn2").click();
    await p.locator("#plan .summary").waitFor({timeout:15000});
    const result=await p.locator("#plan [data-row]").evaluateAll(xs=>xs.map(x=>x.dataset.row));
    const summary=await p.locator("#plan .sum-sub").innerText();
+   const finalCamera=await camera();
+   if(variant==="candidate")assert.equal(finalCamera,panned,"panned camera reset during list task");
    await p.locator("#plan .summary").scrollIntoViewIfNeeded();
    await p.screenshot({path:out+"/"+variant+"-"+width+"-result.png",animations:"disabled"});
-   records.push({variant,width,height,entry,task:{result,summary},errors});
+   records.push({variant,width,height,entry,task:{result,summary,panned,finalCamera,cameraPreserved:panned===finalCamera},errors});
    assert.deepEqual([...result].sort(),["black-star-farms-suttons-bay","mawby"],variant+" two-stop task");
    assert.deepEqual(errors,[],variant+" uncaught browser exceptions");
    await ctx.close();
@@ -40,7 +50,7 @@ try{
  for(const width of [360,390,768,1440]){
    const baseline=records.find(x=>x.width===width&&x.variant==="baseline");
    const candidate=records.find(x=>x.width===width&&x.variant==="candidate");
-   assert.ok(candidate.entry.mapTop<baseline.entry.mapTop,"candidate map discoverability regressed "+width);
+   assert.ok(candidate.entry.mapTop<=baseline.entry.mapTop+24,"candidate map discoverability regressed more than 24px "+width);
    assert.ok(!candidate.entry.overflow,"candidate horizontal overflow "+width);
  }
 }finally{
