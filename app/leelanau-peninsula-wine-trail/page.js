@@ -1,5 +1,6 @@
 import Link from "next/link";
 import venues from "@/data/venues.json";
+import venuePageTruth from "@/data/venue-page-truth.json";
 import VenueHours from "@/components/VenueHours";
 import PlannerMount from "@/components/PlannerMount";
 import AuthorNote from "@/components/AuthorNote";
@@ -121,7 +122,7 @@ export default function Page() {
           <p>
             Add cider, beer or spirits using the tasting filters above. Some wineries also pour cider or spirits, so the beverage layers overlap.
           </p>
-          <ul>{extras.map((v) => <li key={v.id}><strong>{v.name}</strong> · {v.town} · {v.beverages.join(", ")}</li>)}</ul>
+          <ul>{extras.map((v) => <li key={v.id}><strong>{Object.hasOwn(venuePageTruth.venues, v.id) ? <Link href={`/venue/${v.id}`}>{v.name}</Link> : v.name}</strong> · {v.town} · {v.beverages.join(", ")}</li>)}</ul>
         </>
       ) : null}
       <p>

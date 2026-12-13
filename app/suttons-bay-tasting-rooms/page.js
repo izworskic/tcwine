@@ -1,5 +1,6 @@
 import Link from "next/link";
 import venues from "@/data/venues.json";
+import venuePageTruth from "@/data/venue-page-truth.json";
 import origins from "@/data/origins.json";
 import VenueHours from "@/components/VenueHours";
 import { haversineMiles } from "@/lib/geo";
@@ -38,7 +39,7 @@ export default function Page() {
       <ul>
         {list.map((v) => (
           <li key={v.id}>
-            <strong>{v.name}</strong>
+            <strong>{Object.hasOwn(venuePageTruth.venues, v.id) ? <Link href={`/venue/${v.id}`}>{v.name}</Link> : v.name}</strong>
             {": " + v.mi + " mi from the village center" + (v.mi <= WALK_MI ? " (walkable)" : "") + "."}
             {v.note ? " " + v.note.split(". ")[0] + "." : ""}
           </li>

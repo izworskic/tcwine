@@ -1,5 +1,6 @@
 import wineEventData from "@/data/wine-events.json";
 import venues from "@/data/venues.json";
+import venuePageTruth from "@/data/venue-page-truth.json";
 
 const BASE = "https://tcwine.chrisizworski.com";
 const ROUTES = [
@@ -36,11 +37,11 @@ const ROUTES = [
   "wine/pinot-gris",
 ];
 
+const DETAIL_IDS = new Set(Object.keys(venuePageTruth.venues));
+
 export default function sitemap() {
-  const now = new Date();
   const staticRoutes = ROUTES.map((p) => ({
     url: p ? BASE + "/" + p : BASE + "/",
-    lastModified: now,
     changeFrequency: "weekly",
     priority: p ? 0.82 : 1,
   }));
@@ -48,15 +49,21 @@ export default function sitemap() {
     .filter((v) => v.category === "winery")
     .map((v) => ({
       url: BASE + "/winery/" + v.id,
-      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.78,
+    }));
+  const venueRoutes = venues
+    .filter((v) => DETAIL_IDS.has(v.id))
+    .map((v) => ({
+      url: BASE + "/venue/" + v.id,
+      lastModified: new Date(venuePageTruth.venues[v.id].lastModified + "T00:00:00.000Z"),
       changeFrequency: "weekly",
       priority: 0.78,
     }));
   const eventRoutes = wineEventData.events.map((event) => ({
     url: BASE + "/events/" + event.id,
-    lastModified: now,
     changeFrequency: "weekly",
     priority: 0.8,
   }));
-  return [...staticRoutes, ...wineryRoutes, ...eventRoutes];
+  return [...staticRoutes, ...wineryRoutes, ...venueRoutes, ...eventRoutes];
 }

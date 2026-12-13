@@ -1,5 +1,6 @@
 import Link from "next/link";
 import venues from "@/data/venues.json";
+import venuePageTruth from "@/data/venue-page-truth.json";
 import VenueHours from "@/components/VenueHours";
 
 const CATS = ["brewery", "distillery", "cidery"];
@@ -44,7 +45,7 @@ export default function Page() {
             <ul>
               {cl.map((v) => (
                 <li key={v.id}>
-                  <strong>{v.name}</strong>
+                  <strong>{Object.hasOwn(venuePageTruth.venues, v.id) ? <Link href={`/venue/${v.id}`}>{v.name}</Link> : v.name}</strong>
                   {v.note ? ": " + v.note : ""}
                   {v.food ? " Food on site: " + v.food + "." : ""}
                 </li>
