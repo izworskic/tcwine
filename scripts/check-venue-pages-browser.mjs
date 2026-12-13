@@ -38,6 +38,7 @@ try {
 
   const regionalChecks = [
     ["/leelanau-peninsula-wine-trail", "/venue/tandem-ciders"],
+    ["/suttons-bay-tasting-rooms", "/venue/tandem-ciders"],
     ["/traverse-city-breweries-and-distilleries", "/venue/grand-traverse-distillery"],
     ["/traverse-city-breweries-and-distilleries", "/venue/nocturnal-bloom"],
   ];

@@ -11,6 +11,7 @@ const [
   home,
   leelanau,
   cityIndex,
+  suttonBay,
   packageText,
 ] = await Promise.all([
   read("../data/venues.json"),
@@ -21,6 +22,7 @@ const [
   read("../app/page.js"),
   read("../app/leelanau-peninsula-wine-trail/page.js"),
   read("../app/traverse-city-breweries-and-distilleries/page.js"),
+  read("../app/suttons-bay-tasting-rooms/page.js"),
   read("../package.json"),
 ]);
 
@@ -72,7 +74,7 @@ for (const id of Object.keys(expected)) {
   assert.ok(sitemap.includes('/venue/'), "canonical producer routes must enter the sitemap");
   assert.ok(!sitemap.includes('/winery/' + id), "legacy paths must not enter the sitemap");
 }
-for (const source of [home, leelanau, cityIndex]) {
+for (const source of [home, leelanau, cityIndex, suttonBay]) {
   assert.ok(source.includes('Object.hasOwn(venuePageTruth.venues, v.id)'));
   for (const id of Object.keys(expected)) {
     assert.ok(!source.includes('/winery/' + id), "no internal links should target the legacy " + id + " path");
