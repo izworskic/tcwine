@@ -240,3 +240,20 @@
 .wine-food-questions h3{margin-top:20px!important}
 .wine-food-questions p{max-width:72ch;overflow-wrap:break-word}
 .wine-food-questions a{color:var(--wine);font-weight:700}
+
+
+/* Minimal, source-backed producer detail pages. */
+.venue-detail-card{max-width:880px;margin:28px auto;padding:clamp(20px,3.5vw,38px)}
+.venue-detail-card h1{font-family:Georgia,serif;font-size:clamp(2rem,5vw,3.4rem);line-height:1.06;letter-spacing:-.035em;margin:10px 0 14px;color:#253528}
+.venue-detail-summary{max-width:68ch;font-size:1.04rem;line-height:1.6;color:#51584e}
+.venue-detail-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0 16px}
+.venue-detail-facts>div{min-width:0;padding:14px 16px;background:#fff;border:1px solid #d9d4c9;border-radius:12px}
+.venue-detail-facts dt{font:700 .72rem/1.4 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#626a60}
+.venue-detail-facts dd{margin:7px 0 0;font-size:.98rem;line-height:1.5;overflow-wrap:anywhere}
+.venue-detail-facts a,.venue-detail-related a{color:#693c4a;font-weight:650}
+.venue-detail-disclosure,.venue-detail-source{font-size:.8rem;line-height:1.5;color:#626a60;margin:14px 0 0}
+.venue-detail-related{max-width:880px;margin:22px auto}
+.venue-detail-related h2{font-family:Georgia,serif;color:#253528;font-size:clamp(1.3rem,2.5vw,1.8rem);margin:8px 0}
+.venue-page-attribution{max-width:880px;margin:18px auto;color:#72776f;font-size:.78rem}
+.venue-page-attribution a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:640px){.venue-detail-facts{grid-template-columns:1fr}.venue-detail-card{margin:18px auto}}

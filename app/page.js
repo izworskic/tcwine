@@ -1,5 +1,6 @@
 import Link from "next/link";
 import venues from "@/data/venues.json";
+import venuePageTruth from "@/data/venue-page-truth.json";
 import PlannerMount from "@/components/PlannerMount";
 import RegionalPhoto from "@/components/RegionalPhoto";
 import AuthorNote from "@/components/AuthorNote";
@@ -244,7 +245,7 @@ export default function Page() {
                 {list.map((v, index) => (
                   <span key={v.id}>
                     {index > 0 ? ", " : ""}
-                    {v.category === "winery" ? <Link href={"/winery/" + v.id}>{v.name}</Link> : v.name}
+                    {v.category === "winery" ? <Link href={"/winery/" + v.id}>{v.name}</Link> : Object.hasOwn(venuePageTruth.venues, v.id) ? <Link href={"/venue/" + v.id}>{v.name}</Link> : v.name}
                   </span>
                 ))}
               </p>

@@ -45,6 +45,7 @@ jobs:
             if curl -fsS http://127.0.0.1:8792/leelanau-peninsula-wine-trail >/dev/null; then break; fi
             sleep 1
           done
+          node scripts/check-venue-pages-browser.mjs
           node scripts/check-leelanau-browser.mjs
       - name: Build frozen baseline and replay matched visitor journey
         if: github.event_name == 'pull_request'

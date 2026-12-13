@@ -1,0 +1,55 @@
+{
+  "checkedAt": "2026-12-13",
+  "venues": {
+    "tandem-ciders": {
+      "lastModified": "2026-12-13",
+      "categoryLabel": "Cidery",
+      "summary": "A cidery and taproom in Suttons Bay, Michigan, on the Leelanau Peninsula.",
+      "address": {
+        "streetAddress": "2055 N Setterbo Rd",
+        "addressLocality": "Suttons Bay",
+        "addressRegion": "MI",
+        "postalCode": "49682",
+        "addressCountry": "US"
+      },
+      "phone": "+1 231-271-0050",
+      "sourceUrl": "https://www.tandemciders.com/",
+      "sourceLabel": "Tandem Ciders official website"
+    },
+    "grand-traverse-distillery": {
+      "lastModified": "2026-12-13",
+      "categoryLabel": "Distillery",
+      "summary": "The Traverse City production distillery and tasting-room location identified by the operator.",
+      "address": {
+        "streetAddress": "781 Industrial Circle, Suite 5",
+        "addressLocality": "Traverse City",
+        "addressRegion": "MI",
+        "postalCode": "49686",
+        "addressCountry": "US"
+      },
+      "phone": "+1 231-947-8635",
+      "sourceUrl": "https://www.grandtraversedistillery.com/tasting-rooms",
+      "sourceLabel": "Grand Traverse Distillery — Tasting Rooms",
+      "relatedLocation": {
+        "label": "Separate downtown tasting room",
+        "address": "215 E. Front Street, Traverse City, MI 49684",
+        "phone": "+1 231-946-1259",
+        "sourceUrl": "https://www.grandtraversedistillery.com/tasting-rooms"
+      }
+    },
+    "nocturnal-bloom": {
+      "lastModified": "2026-12-13",
+      "categoryLabel": "Brewery",
+      "summary": "Nocturnal Bloom Brewing is located in Traverse City, Michigan.",
+      "address": {
+        "streetAddress": "3344 Cass Rd.",
+        "addressLocality": "Traverse City",
+        "addressRegion": "MI",
+        "addressCountry": "US"
+      },
+      "phone": "+1 231-590-7446",
+      "sourceUrl": "https://www.nocturnalbloombrewing.com/the-menu",
+      "sourceLabel": "Nocturnal Bloom Brewing — Official Menu and Visit Information"
+    }
+  }
+}

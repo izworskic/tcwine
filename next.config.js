@@ -1,6 +1,25 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  async redirects() {
+    return [
+      {
+        source: "/winery/tandem-ciders",
+        destination: "/venue/tandem-ciders",
+        statusCode: 301,
+      },
+      {
+        source: "/winery/grand-traverse-distillery",
+        destination: "/venue/grand-traverse-distillery",
+        statusCode: 301,
+      },
+      {
+        source: "/winery/nocturnal-bloom",
+        destination: "/venue/nocturnal-bloom",
+        statusCode: 301,
+      },
+    ];
+  },
   async headers() {
     return [
       {
