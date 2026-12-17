@@ -168,3 +168,21 @@ main.tc-page.leelanau-page:has(.wine-head){padding-top:0!important}
 }
 body .wine-head .wine-cover h1{max-width:32ch}
 @media(max-width:480px){body .wine-head .wine-cover h1{max-width:27ch}}
+/* Keep a substantial portion of the interactive map in view even when
+   the visitor's system font wraps two winery names to a second line. */
+@media(max-width:679px){
+  .leelanau-page .wine-mast .wine-by,.leelanau-page .wine-mast .hub-links summary{padding:6px 0}
+  .leelanau-page .wine-mast .hub-links>a{padding:8px 0}
+  .leelanau-page .wine-mast nav a{padding:7px 0}
+  body .leelanau-page .wine-cover{min-height:76px;padding:7px 16px 12px}
+  body .leelanau-page .wine-cover>div>span{display:none}
+  body .leelanau-page .wine-cover h1{margin:0;max-width:24ch}
+  body .leelanau-page .atlas .folio{padding-block:0 8px}
+  body .leelanau-page .atlas .folio .when{min-height:38px}
+}
+@media(min-width:680px) and (max-width:900px){
+  body .leelanau-page .wine-head .wine-cover h1{max-width:100%;font-size:28px}
+}
+@media(min-width:901px){
+  body .leelanau-page .wine-cover{padding-block:14px;min-height:185px}
+}
