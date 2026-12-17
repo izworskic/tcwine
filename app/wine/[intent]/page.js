@@ -2,6 +2,7 @@ import Link from "next/link";
 import PlannerMount from "@/components/PlannerMount";
 import AuthorNote from "@/components/AuthorNote";
 import { rankWineries, WINE_INTENTS } from "@/lib/wine-day-engine";
+import { guidePairs, matchesGuide } from "@/lib/wine-guide-answers.mjs";
 
 const BASE="https://tcwine.chrisizworski.com";
 const INTENTS=["riesling","sparkling","reds","whites","cabernet-franc","pinot-noir","chardonnay","sauvignon-blanc","gewurztraminer","merlot","pinot-gris","serious-wine","first-trip"];
@@ -10,14 +11,20 @@ const SEO={
   riesling:{
     title:"Best Traverse City Riesling Wineries: Old Mission & Leelanau",
     h1:"Traverse City Riesling Wineries",
-    description:"Find Traverse City wineries with explicit Riesling strength across Old Mission and Leelanau, then route the best-fit stops into a realistic wine day.",
-    intro:"Riesling is one of the defining grapes of the Traverse Wine Coast. This page starts with wineries whose current venue data explicitly identifies Riesling, then ranks them for a Riesling-led day rather than sorting by general popularity."
+    description:"Try Michigan Riesling at Chateau Grand Traverse and Chateau Chantal on Old Mission. Compare dry and sweeter styles, then map two stops near Traverse City.",
+    intro:"Michigan Riesling can be bone dry or sweet. Start at Chateau Grand Traverse on Old Mission and ask to taste a dry Riesling alongside a sweeter one. Continue north to Chateau Chantal.",
+    question:"Where can I try a dry Michigan Riesling?",
+    answer:<>Look through <a href="https://shop.cgtwines.com/collections/rieslings">Chateau Grand Traverse’s Rieslings</a> before you go. On Leelanau, we tried Bone Dry at <Link href="/winery/amoritas-vineyards">Amoritas Vineyards</Link>. Call ahead if there’s a particular bottle you want to taste.</>,
+    route:"Compare Rieslings on Old Mission"
   },
   sparkling:{
     title:"Traverse City Sparkling Wine: Wineries on Old Mission & Leelanau",
     h1:"Traverse City Sparkling Wine Wineries",
-    description:"Find Traverse City wineries with sparkling-wine strength, from specialists to broader tasting rooms, and route them into a practical Old Mission or Leelanau day.",
-    intro:"Sparkling wine deserves its own route here. The ranking favors wineries where sparkling is a documented part of the wine identity, with specialist signals outranking scenery-only stops."
+    description:"Plan a Michigan sparkling wine tasting at MAWBY in Suttons Bay. Map a second Leelanau stop or look for sparkling Riesling on Old Mission near Traverse City.",
+    intro:"Start at MAWBY near Suttons Bay for Michigan sparkling wine. On Leelanau, pair it with Laurentide in Lake Leelanau. Staying on Old Mission? Look at 2 Lads and Tabone Vineyards.",
+    question:"Where can I try sparkling Riesling near Traverse City?",
+    answer:<>Ask <Link href="/winery/tabone">Tabone Vineyards</Link> whether its Dry Bubbly Riesling is on the flight. For other styles on Old Mission, check <a href="https://www.2lwinery.com/sparklingwines">2 Lads’ sparkling wines</a>. On Leelanau, <a href="https://mawby.wine/visit/">MAWBY recommends reservations</a>.</>,
+    route:"Map MAWBY and Laurentide on Leelanau"
   },
   reds:{
     title:"Traverse City Red Wine Wineries: Cabernet Franc, Pinot Noir & More",
@@ -58,8 +65,11 @@ const SEO={
   "gewurztraminer":{
     title:"Traverse City Gewürztraminer Wineries: Leelanau & Old Mission",
     h1:"Traverse City Gewürztraminer Wineries",
-    description:"Find Traverse City wineries with verified Gewürztraminer and build an aromatic-white route across Leelanau and Old Mission.",
-    intro:"Gewürztraminer is a real part of northern Michigan's aromatic-white story. This ranking begins with wineries whose current varietal data explicitly includes it, then balances wine fit with route coherence."
+    description:"Where to try Michigan Gewürztraminer near Traverse City, what it tastes like and which Old Mission and Leelanau wineries to call before a tasting.",
+    intro:"For Michigan Gewürztraminer, start at Chateau Grand Traverse and Brys Estate on Old Mission. On Leelanau, try Shady Lane Cellars near Suttons Bay or Blustone Vineyards in Lake Leelanau.",
+    question:"What does Gewürztraminer taste like? Is it sweet?",
+    answer:<><a href="https://shop.cgtwines.com/collections/white-wines/products/gewurztraminer">Chateau Grand Traverse</a> describes its Gewürztraminer as off-dry, with aromas of rose, lychee and ginger. Sweetness varies by bottle. Ask how dry the current release is and whether you can taste it next to a <Link href="/wine/riesling">Riesling</Link>.</>,
+    route:"Map two Gewürztraminer stops on Old Mission"
   },
   merlot:{
     title:"Traverse City Merlot Wineries: Old Mission & Leelanau",
@@ -106,8 +116,14 @@ export default function Page({params}){
   const cfg=SEO[params.intent];
   if(!cfg) return null;
   const ranked=rankWineries({area:"any",intent:params.intent});
-  const top=ranked.slice(0,12);
-  const selected=top.slice(0,4).map(x=>x.venue.id);
+  const pair=guidePairs[params.intent];
+  const matches=ranked.filter(({venue})=>matchesGuide(venue,params.intent));
+  // Lead with the mapped stops, then keep the original order among the other matches.
+  const top=pair
+    ? [...pair.map(id=>matches.find(x=>x.venue.id===id)).filter(Boolean),
+       ...matches.filter(x=>!pair.includes(x.venue.id))]
+    : ranked.slice(0,12);
+  const selected=pair || top.slice(0,4).map(x=>x.venue.id);
   const intent=WINE_INTENTS[params.intent];
 
   const graph={
@@ -119,7 +135,7 @@ export default function Page({params}){
       "@type":"ListItem",
       position:index+1,
       name:x.venue.name,
-      url:x.venue.website||undefined,
+      url:pair ? `${BASE}/winery/${x.venue.id}` : x.venue.website||undefined,
     }))
   };
 
@@ -127,27 +143,41 @@ export default function Page({params}){
     <main className="tc-page">
       <h1>{cfg.h1}</h1>
       <p className="search-lede">{cfg.intro}</p>
+      {pair && (
+        <section className="wine-search-arrival" aria-label={cfg.question}>
+          <h2>{cfg.question}</h2>
+          <p>{cfg.answer}</p>
+          <nav className="wine-search-actions" aria-label="Visit the suggested wineries">
+            {top.slice(0,2).map(({venue})=><Link key={venue.id} href={`/winery/${venue.id}`}>{venue.name}</Link>)}
+          </nav>
+        </section>
+      )}
       {(params.intent==="sparkling"||params.intent==="riesling")&&(
         <aside className="wine-trip-guide-ref">
-          <h2>What a real tasting can teach you</h2>
-          <p>{params.intent==="sparkling"?"We reserved MAWBY for the sparkling experience, then brought bottles home.": "At our first visit to Amoritas, a guided tasting changed how we thought about dry Riesling."} Both moments are part of <Link href="/leelanau-wine-weekend">our actual Leelanau wine weekend</Link>, not an invented wine score or a claim we visited every listed producer.</p>
+          <h2>From our October weekend</h2>
+          <p>{params.intent==="sparkling"?"My wife and I booked MAWBY for Saturday and brought bottles home.": "Our first visit to Amoritas changed how we thought about dry Riesling."} <Link href="/leelanau-wine-weekend">Read about our two nights in Lake Leelanau</Link>.</p>
         </aside>
       )}
-      <div className="quick-answer" aria-label="Wine-first planning rule">
+      {!pair && <div className="quick-answer" aria-label="Wine-first planning rule">
         <div><strong>Wine first</strong><span>Varietal and wine-program fit leads the ranking</span></div>
         <div><strong>3 wineries</strong><span>A deliberate day target to reduce palate fatigue</span></div>
         <div><strong>Fit, not quality</strong><span>The score measures match to this intent, not objective wine quality</span></div>
-      </div>
+      </div>}
 
       <PlannerMount
         embedded
         preset={{beverages:["wine"],selected,origin:"Traverse City",analyticsContext:`wine_${params.intent}`}}
-        title={`Map four strong ${intent.label.toLowerCase()} candidates`}
-        description="They are preselected so you can immediately see the geography, real-road order, and whether the stops actually fit your date and hours."
+        title={cfg.route || `Map four strong ${intent.label.toLowerCase()} candidates`}
+        description={pair ? "Two wineries are selected. Pick a date to check posted hours and driving time. Confirm the flight directly with each tasting room." : "They are preselected so you can immediately see the geography, real-road order, and whether the stops actually fit your date and hours."}
       />
 
+      {pair ? <>
+        <h2>Where to taste {intent.label} near Traverse City</h2>
+        <p>The two stops on the map come first. The other wineries also list this grape or style. Flights change with the season.</p>
+      </> : <>
       <h2>Wine-first ranking</h2>
       <p>{intent.description} Scores below are Wine Day Fit scores, not critic scores or claims that one producer makes objectively better wine than another.</p>
+      </>}
       <p className="wine-data-note">
         The Traverse Wine Coast is a lake-moderated cool-climate region. Traverse City Tourism identifies Riesling, Chardonnay,
         Pinot Gris, Pinot Noir, and Cabernet Franc among its defining varieties. This site's grape rankings use winery-level
@@ -157,15 +187,15 @@ export default function Page({params}){
       <ol className="wine-ranking">
         {top.map(({venue,score,reasons,truth},index)=>(
           <li key={venue.id}>
-            <div className="wine-ranking-score">{score}</div>
+            <div className="wine-ranking-score">{pair ? index+1 : score}</div>
             <div>
-              <h3>{index+1}. <Link href={`/winery/${venue.id}`}>{venue.name}</Link></h3>
-              <p>{truth.signature}</p>
+              <h3>{!pair && `${index+1}. `}<Link href={`/winery/${venue.id}`}>{venue.name}</Link></h3>
+              <p>{pair ? [venue.town,venue.area==="leelanau" ? "Leelanau Peninsula" : venue.area==="old-mission" ? "Old Mission Peninsula" : ""].filter(Boolean).join(" · ") : truth.signature}</p>
               <div className="truth-tags">
-                {(venue.tags||[]).slice(0,6).map(t=><span key={t}>{t.replace(/-/g," ")}</span>)}
+                {(pair ? [params.intent,...(venue.tags||[]).filter(t=>t!==params.intent && t!=="broad-lineup")] : venue.tags||[]).slice(0,6).map(t=><span key={t}>{pair && t===params.intent ? intent.label : t.replace(/-/g," ")}</span>)}
                 {venue.view&&<span>{venue.view} view</span>}
               </div>
-              <p className="wine-ranking-reasons">{reasons.length?reasons.join(" · "):"Route and winery profile fit this wine-day lens."}</p>
+              {!pair && <p className="wine-ranking-reasons">{reasons.length?reasons.join(" · "):"Route and winery profile fit this wine-day lens."}</p>}
               <div className="truth-stop-actions">
                 {venue.website&&<a href={venue.website} target="_blank" rel="noopener noreferrer">Winery site</a>}
                 <Link href={`/winery/${venue.id}`}>Full winery guide</Link>
@@ -176,11 +206,13 @@ export default function Page({params}){
         ))}
       </ol>
 
+      {pair ? <p>Want to change the route? Start again with the <Link href="/">Traverse City winery map</Link> and choose one peninsula for the afternoon.</p> : <>
       <h2>Build the day instead of collecting wineries</h2>
       <p>
         Three winery stops is the default because tasting fatigue is real and the region rewards time between pours.
         Use the <Link href="/">Wine Country Truth Engine</Link> to change peninsula, date, and wine intent, or add one worthwhile non-wine break without turning the day into a general sightseeing itinerary.
       </p>
+      </>}
 
       <AuthorNote context={cfg.h1} />
       <nav className="morelinks">

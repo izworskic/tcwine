@@ -18,7 +18,7 @@ const BASE = "https://tcwine.chrisizworski.com";
 export const metadata = {
   title: "Traverse City Wineries With Food: Lunch Map & Planner",
   description:
-    "Where can you eat lunch at a Traverse City winery? Check source-backed Old Mission menus, choose a date and plan a 3–4 hour wine day with road-routing checks.",
+    "Compare lunch at Brys Estate with small plates at Bonobo. Plan an Old Mission tasting around lunch or check dates for a wine pairing dinner near Traverse City.",
   alternates: { canonical: "/traverse-city-wineries-with-food" },
 };
 
@@ -52,12 +52,14 @@ export default function Page() {
     <main className="tc-page wine-food-page">
       <h1>Traverse City Wineries With Food: Plan a Real Lunch</h1>
       <p className="search-lede">
-        Choose a lunch date, time and party size. The meal-first engine protects time to actually eat, checks the published food evidence, and builds a practical Old Mission route. The broader directory still needs individual food-service verification.
+        For a sandwich or salad, start with Brys Estate on Old Mission. Bonobo and Chateau Chantal list small plates. Check the kitchen hours before you choose a tasting time.
       </p>
       <section className="wine-search-arrival" aria-label="Winery lunch planning">
         <h2>Can you eat lunch at a Traverse City winery?</h2>
-        <p><strong>Yes, at some wineries, but not necessarily on the day you want.</strong> Brys Estate lists substantial seated-service food, while Bonobo and Chateau Chantal document small plates. Food-serving hours are not interchangeable with winery opening hours. Official webpages can disagree; a full lunch is never considered confirmed solely because a winery has food listed.</p>
-        <p>We enjoyed a pairing at <Link href="/winery/bonobo">Bonobo</Link> on our own October trip but ordered a separate pizza for sunset. <Link href="/leelanau-wine-weekend">See what a well-paced food-and-wine weekend looks like</Link>.</p>
+        <p>Yes. Give lunch and one tasting three to four hours. Enter your date, time and party size below to see what fits. Confirm service and seating directly with the winery.</p>
+        <p>We enjoyed a pairing at <Link href="/winery/bonobo">Bonobo</Link> on <Link href="/leelanau-wine-weekend">our October trip</Link> and picked up a separate pizza for sunset.</p>
+        <h3>Where can I book a wine pairing dinner near Traverse City?</h3>
+        <p>On Old Mission, <a href="https://www.chateauchantal.com/visit-us/">Chateau Chantal</a> pairs each course with wine on select dates. In Traverse City, <a href="https://pepenerotc.com/events/">PepeNero’s events calendar</a> includes previous wine dinners. Look for an upcoming date and book directly with the host. A tasting reservation won’t cover dinner.</p>
         <nav className="wine-search-actions" aria-label="Plan a winery meal">
           <Link href="/old-mission-peninsula-wineries">Old Mission wineries</Link>
           <Link href="/leelanau-peninsula-wine-trail">Leelanau wineries</Link>

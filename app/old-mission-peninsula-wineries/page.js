@@ -49,9 +49,9 @@ export default function Page() {
       </p>
       <section className="wine-search-arrival" aria-label="Old Mission wine tour questions">
         <h2>How do you tour Old Mission Peninsula wineries in one day?</h2>
-        <p><strong>The practical answer:</strong> start in Traverse City, choose two or three tasting rooms along Center Road, then stay on the peninsula. It is a shorter, more coherent day than trying to cross into Leelanau between tastings. Allow 45–60 minutes per winery plus real driving, a meal and any required reservations.</p>
-        <p>We opened an actual October wine weekend at <Link href="/winery/bonobo">Bonobo Winery</Link> before spending the next day in Leelanau. <Link href="/leelanau-wine-weekend">Read the firsthand weekend</Link> and compare it with the suggested <Link href="/one-day-itineraries">three-winery Old Mission loop</Link>.</p>
-        <p><strong>Planning around lunch?</strong> A tasting-room food label is not proof that a kitchen is serving at noon. Our <Link href="/traverse-city-wineries-with-food#food-v7-title">Old Mission food-and-wine decision engine</Link> separates full meals from small plates, checks documented hours and proposes one meal plus no more than one additional tasting.</p>
+        <p>Head north from Traverse City on Center Road. Start at <Link href="/winery/peninsula-cellars">Peninsula Cellars</Link> in the old schoolhouse, then continue to <Link href="/winery/chateau-grand-traverse">Chateau Grand Traverse</Link>. Allow 45–60 minutes at each stop, plus driving and lunch. Check reservations before you leave.</p>
+        <p>Ask which <Link href="/wine/riesling">Rieslings</Link> are dry and whether <Link href="/wine/gewurztraminer">Gewürztraminer</Link> is on the flight that day. For a third stop, see the <Link href="/one-day-itineraries">Old Mission loop</Link>. We chose <Link href="/winery/bonobo">Bonobo</Link> on our way into town for <Link href="/leelanau-wine-weekend">an October weekend</Link>.</p>
+        <p><strong>Planning around lunch?</strong> <Link href="/traverse-city-wineries-with-food#food-v7-title">Plan lunch on Old Mission</Link> with time for one other tasting. Check whether the kitchen serves a full meal or small plates and confirm its hours separately.</p>
         <nav className="wine-search-actions" aria-label="Related Old Mission winery guides">
           <Link href="/wineries-open-today">Which wineries are open today</Link>
           <Link href="/best-traverse-city-wineries-with-views">Wineries with bay views</Link>
