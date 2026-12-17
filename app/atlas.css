@@ -1,0 +1,170 @@
+/* The two-stop suggestions and the full planner share one working map. */
+body:has(.wine-head) { display:block; overflow:auto; height:auto; --paper:#f9f7f0; --ink:#202e23; --wine:#742739; --bay:#225348; --line:#d4d2c3; --ink-soft:#4f594e }
+main.tc-page.leelanau-page:has(.wine-head){max-width:none;padding:0 0 70px}
+body .wine-head,body .atlas.planner-shell{max-width:1340px;margin:0 auto;width:100%;font:15px/1.4 system-ui,sans-serif;color:var(--ink)}
+.wine-head a,.atlas .folio a{color:inherit;text-underline-offset:3px}
+.wine-head .skip-day{position:absolute;top:-100px;padding:12px;background:white;z-index:2000}
+.wine-head .skip-day:focus{top:0}
+.wine-mast,.wine-mast nav,.hub-links{display:flex;align-items:center;gap:clamp(14px,2vw,32px)}
+.wine-mast{min-height:63px;justify-content:space-between;padding:0 28px;font-size:14px;font-weight:600;position:relative;z-index:1100}
+.wine-mast a,.wine-mast summary{text-decoration:none;padding:13px 0;cursor:pointer;white-space:nowrap}
+.wine-mast a:hover,.wine-mast summary:hover,.atlas .folio a:hover{text-decoration:underline}
+.wine-mast .wine-by {font:bold 22px Georgia,serif;letter-spacing:-.045em}
+.wine-mast nav [aria-current]{color:var(--wine);box-shadow:inset 0 -3px var(--wine)}
+.wine-mast details div {position:absolute;right:16px;top:51px;display:flex;flex-direction:column;background:var(--paper);padding:8px 24px;box-shadow:0 4px 20px #172b2230}
+.wine-mast details div a{border-bottom:1px solid var(--line)}
+.wine-cover{isolation:isolate;position:relative;display:flex;align-items:center;background:#203928;color:#fffdf5;min-height:195px;padding:18px 40px}
+body .wine-cover figure.lee-masthead-photo{position:absolute;inset:0;z-index:-2;margin:0;overflow:hidden}
+body .wine-cover figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:60% 52%;border-radius:0;color:transparent;background:#284534}
+.wine-cover:before{content:"";position:absolute;inset:0;background:linear-gradient(94deg,#10271bf5 0%,#10271bcf 27%,#142f20aa 48%,transparent 83%);z-index:-1}
+body .wine-cover figure figcaption{position:absolute;right:0;bottom:0;background:#11231be6;color:#fff;font:11px/1.35 system-ui;margin:0;padding:4px 8px;z-index:1}
+body .wine-cover figure figcaption a{color:inherit}
+body .wine-cover>div>span,.atlas .folio-rail p{font:bold 11px/1.3 system-ui;letter-spacing:.14em;text-transform:uppercase}
+body .wine-cover>div>span{color:#ffe0a3}
+body .wine-head .wine-cover h1{font:normal clamp(34px,3.1vw,46px)/1.03 Georgia,serif;letter-spacing:-.042em;margin:8px 0 10px;color:#fff;max-width:27ch;text-wrap:balance}
+body .wine-head .wine-cover p{font:16px/1.35 system-ui;color:#fff;margin:0;max-width:62ch}
+.wine-cover figure a{position:relative;z-index:2}
+.wine-cover:before{pointer-events:none}
+body .atlas.planner-shell{display:grid;grid-template-columns:minmax(375px,39fr) minmax(0,61fr);align-items:start;height:auto;min-height:0;overflow:visible;box-shadow:none;border:0;border-radius:0;background:#fffdf8}
+body .atlas.planner-shell #main,body .atlas.planner-shell #main.lee-workspace,body .atlas.planner-shell #main .lee-planning-column{display:contents}
+.atlas>:not(#main),.atlas .lee-planning-column>*,.atlas #plan{grid-column:1;min-width:0}
+body .atlas.planner-shell #main .atlas-map,body .atlas.planner-shell #main .lee-map-column{position:sticky;top:0;grid-column:2;grid-row:1 / span 10;width:100%;height:clamp(540px,78vh,800px);border-left:1px solid var(--line);border-bottom:1px solid var(--line);z-index:1;display:flex;flex-direction:column;min-width:0}
+body .atlas.planner-shell #main #map{min-height:300px;flex:1;max-height:none;width:100%;height:100%;background:#e6ebdf}
+.atlas .atlas-map #tileWarning{margin:0;padding:10px;font-size:14px;background:#fef8ec}
+.atlas .lee-plan-heading{border-top:1px solid var(--line)}
+body .atlas #controls{background:#f5f2e9;gap:10px;padding:14px 20px}
+.atlas #controls .grp{min-width:0;max-width:100%}
+.atlas #controls .trip-row{width:100%;display:flex;gap:10px;flex-wrap:wrap}
+.atlas #controls .trip-row .grp{flex:1 1 125px}
+.atlas #controls .trip-row .grp:first-child{flex:1 0 100%}
+.atlas #controls input,.atlas #controls select{min-width:0;width:100%}
+.atlas #controls input[type=checkbox]{width:auto}
+body .atlas.planner-shell #main #plan{width:100%;max-width:none;max-height:740px;overflow:auto;border:0;padding:20px 20px 36px;scroll-margin-top:12px}
+body .atlas #intents{display:block;padding:14px 20px;background:#fffdf8;border-top:1px solid var(--line)}
+.atlas #intents .intent-chips{display:flex;max-width:100%;overflow-x:auto;flex-wrap:nowrap;padding:5px 0 10px}
+.atlas #intents .intent{min-height:48px;min-width:max-content}
+.atlas .my-wine-day-bar{flex-wrap:wrap}
+body .atlas .folio{background:#fffdf8;padding:16px clamp(16px,2.4vw,32px) 20px;align-self:start}
+.atlas .folio-rail,.atlas .folio-actions,.atlas .folio-foot,.atlas .when{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.atlas .folio-rail p{margin:0;color:var(--wine)}
+.atlas .folio-rail p span{color:#8d7759;margin:0 3px}
+.atlas .folio button,.anchor-choice button{cursor:pointer;padding:0;border:0;background:none;font:600 14px/1.25 system-ui;color:var(--wine);min-height:44px}
+.atlas .folio button:disabled{opacity:.6;cursor:wait}
+.atlas .folio button:hover{ text-decoration:underline; text-underline-offset:3px }
+.atlas .swap span{font-size:20px;vertical-align:middle}
+body .atlas .folio h2{font:normal clamp(27px,2.2vw,33px)/1.08 Georgia,serif;margin:3px 0 10px;letter-spacing:-.033em;color:var(--ink);text-wrap:balance}
+body .folio .folio-story{margin:0;line-height:1.5;font-size:15px;color:#3b493f}
+body .atlas .folio-stops{list-style:none;counter-reset:stop;padding:0;margin:14px 0 0}
+body .atlas .wine-stop{counter-increment:stop;display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:13px 0;margin:0}
+.atlas .wine-stop:before{content:counter(stop);flex:none;font:normal 19px/32px Georgia,serif;text-align:center;color:white;background:var(--wine);width:32px;height:32px;border-radius:50%}
+.atlas .wine-stop a{font:600 17px/1.2 Georgia,serif;text-decoration-thickness:1px}
+.atlas .wine-stop small{display:block;margin-top:4px;color:var(--ink-soft);font-size:12px;line-height:1.35}
+.atlas .visit-time{margin-left:auto;min-width:max-content;text-align:right;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.atlas .visit-time a{font:inherit;color:var(--wine)}
+.atlas .visit-time small a{font-size:12px;color:var(--ink-soft)}
+body .atlas .time-note{margin:0 0 5px;color:#245243;border-block:1px solid var(--line);padding:10px 0;font-size:14px;font-weight:600}
+body .atlas .time-note.attention{color:#793a0b}
+.atlas .folio .when{width:100%;text-align:left;color:#354237;font-size:14px;line-height:1.35;font-weight:500}
+.atlas .folio .when b{color:var(--wine);text-decoration:underline;text-underline-offset:3px}
+.atlas .folio #timing:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:8px 0 16px}
+.atlas #timing label{font-size:13px;color:var(--ink-soft)}
+.atlas #timing input,.atlas #timing select{display:block;min-width:0;width:100%;height:44px;border-radius:4px;font-size:16px;color:var(--ink);padding:5px}
+.atlas #timing small,.atlas #timing button{grid-column:1/-1;text-align:left}
+.atlas .folio .folio-actions{justify-content:flex-start;margin-top:3px;gap:18px}
+.atlas .folio .folio-actions button,.day-anchor,.atlas .anchor-choice button:first-of-type{display:inline-flex;align-items:center;justify-content:center;text-align:center;background:var(--wine);padding:10px 21px;min-height:46px;font-weight:650;color:white;border-radius:4px}
+body .day-anchor{background:#702941;color:white;text-decoration:none;margin:10px 0}
+body .day-anchor:hover{text-decoration:underline}
+.atlas .folio-actions a{padding:12px 0;font-size:14px;font-weight:600}
+body .atlas .folio-foot{margin:14px 0 0;font-size:12px;color:#49544a;flex-wrap:wrap}
+.atlas .folio-foot a{font-weight:600}
+.atlas .anchor-choice{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 0;border-block:1px solid var(--line)}
+.atlas .anchor-choice strong{width:100%}
+.atlas :focus-visible,.wine-head :focus-visible{outline:3px solid #c37800;outline-offset:2px}
+.leelanau-page .leelanau-editorial{padding:0 20px}
+.more-days summary{cursor:pointer;padding:14px 0;font-weight:bold}
+main.tc-page.leelanau-page:has(.wine-head){padding-top:0!important}
+.atlas .folio .story-toggle,.atlas .folio .story-guide{display:none}
+@media(max-width:900px){
+  .atlas .folio .story-toggle{display:block;font-size:13px;min-height:34px;white-space:nowrap}
+  .atlas .folio .story-guide{display:inline;font-weight:600;text-underline-offset:3px}
+  body .atlas .folio h2{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  body .folio .folio-story:not(.revealed){display:none}
+  body .atlas .folio .folio-foot{display:none}
+  .wine-mast{flex-wrap:wrap;gap:0;padding:0 16px}
+  .wine-mast nav{order:3;width:100%;justify-content:space-between;gap:5px;font-size:13px;border-top:1px solid var(--line)}
+  .wine-mast .wine-by{font-size:19px;padding:10px 0}
+  .wine-mast .hub-links{gap:14px;font-size:13px}
+  .wine-mast nav a{padding:8px 0}
+  .atlas .folio .swap{min-height:36px}
+  body .wine-cover {padding:8px 16px 15px;min-height:92px}
+  body .wine-head .wine-cover h1{font-size:clamp(23px,5.7vw,33px);margin:6px 0 0;max-width:25ch}
+  body .wine-cover>div>span{font-size:10px}
+  body .wine-head .wine-cover p{display:none}
+  body .wine-cover figure figcaption{font-size:10px;padding:2px 5px}
+  .wine-cover:before{background:linear-gradient(90deg,#0b2117e8,#0f281acf 52%,#0a1d130d)}
+  body .atlas.planner-shell{grid-template-columns:minmax(0,1fr)}
+  body .atlas.planner-shell #main .atlas-map,body .atlas.planner-shell #main .lee-map-column{grid-column:1;grid-row:2;position:relative;height:auto;border-left:0}
+  body .atlas.planner-shell #main .atlas-map #map,body .atlas.planner-shell #main .lee-map-stage{height:clamp(330px,43vh,448px);flex:none}
+  body .atlas.planner-shell #main .lee-cluster-desk{order:1}
+  body .atlas.planner-shell #main #plan{max-height:none;overflow:visible}
+  .atlas .folio{grid-row:1}
+  body .atlas .folio{padding:2px 16px 10px}
+  body .atlas .folio h2{font-size:23px;margin:0}
+  body .atlas .folio-story{font-size:14px;line-height:1.35}
+  body .atlas .folio-stops{display:flex;flex-wrap:wrap;gap:4px 7px;margin-top:3px}
+  body .atlas .wine-stop{padding:0;gap:0;border:0}
+  .atlas .wine-stop:before,.atlas .wine-stop small,.atlas .wine-stop .visit-time{display:none}
+  .atlas .wine-stop+.wine-stop:before{content:"+";display:inline-block;background:transparent;color:var(--ink);font-size:14px;width:auto;height:auto;line-height:1;margin-right:7px}
+  .atlas .wine-stop a{font:600 14px/1.3 system-ui}
+  body .atlas .time-note{font-size:13px;border:0;padding:6px 0 0;margin:0}
+  .atlas .folio .when{font-size:13px}
+  .atlas .folio .folio-actions button{min-height:44px;padding:9px 15px}
+  .atlas .folio .folio-actions{margin:0}
+  body .atlas .folio-foot{margin:6px 0 0;font-size:11px;gap:4px 8px}
+  .atlas .folio-foot span{display:none}
+  .atlas #timing:where(:not([hidden])){margin-bottom:8px}
+}
+@media(min-width:680px) and (max-width:900px){
+  .wine-mast{min-height:52px}
+  .wine-mast nav{order:0;width:auto;gap:14px;font-size:12px;border-top:none}
+  body .wine-head .wine-cover h1{max-width:100%;font-size:29px}
+  body .atlas .folio{display:grid;grid-template-columns:minmax(0,1fr) 40%;gap:0 24px}
+  .atlas .folio-rail,.atlas .folio [aria-live]{grid-column:1}
+  .atlas .folio .when{grid-column:2;grid-row:1}
+  .atlas .folio .folio-actions{grid-column:2;grid-row:2;gap:12px}
+  .atlas .folio #timing,.atlas .folio .anchor-choice{grid-column:1/-1}
+}
+@media(max-width:480px){
+  body .atlas .folio .folio-rail .view-pairs{font-size:10px;letter-spacing:.065em}
+  .wine-mast nav{font-size:12px}
+  .wine-mast .hub-links{font-size:12px;gap:12px}
+  .wine-mast .wine-by{font-size:18px}
+  .atlas .folio .swap{font-size:13px}
+  body .atlas .folio .folio-foot{display:none}
+  body .atlas .folio h2{font-size:22px}
+  .atlas .folio:has(.attention) .visit-time:has(>a){display:block;min-width:0;margin-left:8px;font-size:13px}
+}
+@media(max-width:360px){
+  .wine-mast .hub-links{gap:10px}
+  .wine-mast{padding:0 12px}
+  .wine-mast nav{font-size:11.5px}
+  .atlas .folio .clock-range{display:none}
+}
+
+.atlas .folio .view-pairs{font:700 11px/1.35 system-ui;text-align:left;text-transform:uppercase;letter-spacing:.1em;min-height:36px}
+.atlas .view-pairs span{color:#987b51;margin:0 3px}
+.atlas .folio #pair-list{grid-column:1/-1;border-top:1px solid var(--line);margin-bottom:14px}
+.atlas .folio #pair-list button{display:block;text-align:left;width:100%;padding:10px;border-bottom:1px solid var(--line)}
+.atlas .folio #pair-list button[aria-pressed=true]{background:#f4eee4;border-left:3px solid var(--wine)}
+.atlas .folio #pair-list span,.atlas .folio #pair-list small{display:block;color:var(--ink);margin-top:3px;font-weight:500}
+.atlas .folio #pair-list small{font-size:12px;color:var(--ink-soft)}
+.town-caption{z-index:1100!important;text-align:center;color:#294740;font:600 12px/1.25 system-ui;text-shadow:0 1px 2px white,0 -1px 2px white,1px 0 2px white,-1px 0 2px white}
+.atlas .summary .loop-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:10px}
+.atlas .summary .loop-actions a{color:var(--bay);font:600 14px/1.4 system-ui;padding:10px 0;text-decoration:underline;text-underline-offset:3px}
+.atlas .summary .loop-actions .open-maps{margin:0;background:var(--bay);padding:12px 14px;border-radius:4px;text-decoration:none;color:white;width:auto}
+.atlas .summary .loop-actions .open-maps:hover{text-decoration:underline}
+@media(max-width:480px){
+  body .wine-head .wine-cover h1{max-width:28ch}
+}
+body .wine-head .wine-cover h1{max-width:32ch}
+@media(max-width:480px){body .wine-head .wine-cover h1{max-width:27ch}}

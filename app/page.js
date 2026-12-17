@@ -1,3 +1,4 @@
+import { Masthead } from "@/components/WineEdition";
 import Link from "next/link";
 import venues from "@/data/venues.json";
 import venuePageTruth from "@/data/venue-page-truth.json";
@@ -51,16 +52,18 @@ const FAQ = [
 export const metadata = {
   title: `Traverse City Winery Map & Wine Tour Planner | ${W} Wineries`,
   description:
-    `Interactive Traverse City winery map with ${W} mapped wineries across Old Mission and Leelanau. Pick stops, route real roads, and check the day against tasting-room hours.`,
+    `Map ${W} Traverse City wineries. Compare two-stop afternoons on Old Mission and Leelanau, check tasting hours and plan the drive back to town.`,
   alternates: { canonical: "/" },
   openGraph: {
     title: `Traverse City Winery Map & Wine Tour Planner | ${W} Wineries`,
     description: `Interactive map of ${W} Traverse City-area wineries with real-road routing, tasting-room hours, and ready-made wine-tour loops.`,
     url: BASE,
+    images: [{url:"/images/old-mission.jpg",width:960,height:720,alt:"Old Mission Peninsula above Grand Traverse Bay"}],
     siteName: "Traverse City Wine Country Planner",
   },
   twitter: {
     card: "summary_large_image",
+    images:["/images/old-mission.jpg"],
     title: `Traverse City Winery Map & Wine Tour Planner | ${W} Wineries`,
     description: `Interactive map of ${W} Traverse City-area wineries with real-road routing, tasting-room hours, and ready-made wine-tour loops.`,
   },
@@ -124,14 +127,15 @@ function graph() {
 export default function Page() {
   return (
     <>
-      <PlannerMount
+      <Masthead edition="tc"><h1>Traverse City Winery Map: {W} Wineries</h1></Masthead>
+      <PlannerMount edition="tc"
         title="Traverse City Wine Country"
         description="Start with wine, then open the day up: cider, spirits, beaches, hikes, lighthouses, food and harbor towns. Build the route around real roads and posted hours."
       />
       <main className="tc-page">
-        <h1>Traverse City Winery Map: {W} Wineries on Old Mission & Leelanau</h1>
+
         <p className="search-lede">{INTRO}</p>
-        <GlanceLens />
+        <Fold title="Compare by grape and time" hint="See the day at a glance"><GlanceLens /></Fold>
         <div className="quick-answer" aria-label="Winery map coverage">
           <div><strong>43 wineries</strong><span>Mapped across the Traverse City wine region</span></div>
           <div><strong>11 mapped Old Mission</strong><span>10 current official trail members, plus wider mapped inventory</span></div>

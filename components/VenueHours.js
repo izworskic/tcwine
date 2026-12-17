@@ -72,6 +72,7 @@ export default function VenueHours({ title, areas, towns, categories }) {
   return (
     <section>
       <h2>{title}</h2>
+      <p>These are the directory’s regular hours from {HOURS_VERIFIED}. Seasonal and holiday dates can differ. <a href="/wineries-open-today">Check the date you’re visiting</a>.</p>
       <ul>
         {list.map((v) => (
           <li key={v.id}>
