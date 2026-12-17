@@ -128,6 +128,7 @@ export default function Page({params}){
       </nav>
 
       <h1>{v.name}</h1>
+      <a className="day-anchor" href={(v.area==="leelanau"?"/leelanau-peninsula-wine-trail":v.area==="old-mission"?"/old-mission-peninsula-wineries":"/")+"#stop="+v.id}>Plan a day around {v.name} →</a>
       <p className="search-lede">{t.signature||v.note}</p>
 
       <nav className="wine-winery-find-nearby" aria-label="Continue winery planning">

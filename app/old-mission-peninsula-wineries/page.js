@@ -1,3 +1,4 @@
+import { Masthead } from "@/components/WineEdition";
 import Link from "next/link";
 import venues from "@/data/venues.json";
 import VenueHours from "@/components/VenueHours";
@@ -16,6 +17,8 @@ export const metadata = {
   title: "Old Mission Peninsula Wineries: Map, Hours & Wine Trail",
   description:
     "Interactive Old Mission Peninsula winery map with all " + N + " wineries, real-road route planning, tasting-room hours, food notes, and Grand Traverse Bay stops.",
+  openGraph:{ title:"Old Mission Peninsula Winery Map", url:"https://tcwine.chrisizworski.com/old-mission-peninsula-wineries", images:["/images/chantal.jpg"] },
+  twitter:{ card:"summary_large_image",images:["/images/chantal.jpg"] },
   alternates: { canonical: "/old-mission-peninsula-wineries" },
 };
 
@@ -30,8 +33,16 @@ const CRUMBS = {
 
 export default function Page() {
   return (
-    <main className="tc-page">
-      <h1>Old Mission Peninsula Winery Map: {N} Wineries</h1>
+    <>
+      <Masthead edition="old"><h1>Old Mission Peninsula Winery Map: {N} Wineries</h1></Masthead>
+      <PlannerMount edition="old"
+        embedded
+        preset={{ area: "old-mission", beverages: ["wine"], origin: "Traverse City", analyticsContext: "old_mission_map" }}
+        title="Old Mission Peninsula winery map"
+        description={"Showing the " + N + " wineries first. Add other tasting rooms or sights only if you want them."}
+      />
+      <main className="tc-page">
+
       <p className="search-lede">
         {N} mapped wineries on Old Mission Peninsula in one interactive map, including {OFFICIAL} current official Old Mission Peninsula Wine Trail members. Start with wine, choose the wineries you want,
         then route the day up Center Road around real drive times and posted tasting-room hours.
@@ -48,12 +59,7 @@ export default function Page() {
           <Link href="/leelanau-peninsula-wine-trail">Compare with Leelanau</Link>
         </nav>
       </section>
-      <PlannerMount
-        embedded
-        preset={{ area: "old-mission", beverages: ["wine"], origin: "Traverse City", analyticsContext: "old_mission_map" }}
-        title="Old Mission Peninsula winery map"
-        description={"Showing the " + N + " wineries first. Add other tasting rooms or sights only if you want them."}
-      />
+
       <div className="quick-answer" aria-label="Old Mission winery inventory">
         <div><strong>{N} mapped wineries</strong><span>Wine-first planning inventory</span></div>
         <div><strong>{OFFICIAL} official members</strong><span>Current Old Mission Peninsula Wine Trail membership</span></div>
@@ -95,5 +101,6 @@ export default function Page() {
       <nav className="morelinks">{"More guides: "}<Link href="/">Planner home</Link>{" \u00b7 "}<Link href="/venues">All tasting room hours</Link>{" \u00b7 "}<Link href="/leelanau-peninsula-wine-trail">Leelanau wine trail</Link>{" \u00b7 "}<Link href="/one-day-itineraries">One-day itineraries</Link>{" \u00b7 "}<Link href="/fall-color-wine-tour">Fall color tour</Link></nav>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(CRUMBS) }} />
     </main>
+    </>
   );
 }

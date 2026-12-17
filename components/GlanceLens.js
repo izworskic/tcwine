@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { roomWindow } from "@/lib/field-time.mjs";
 import venues from "@/data/venues.json";
 import { trackWineEvent } from "@/lib/wine-analytics";
 
@@ -19,11 +20,8 @@ const fmtTime = (m) => { let h = Math.floor(m / 60) % 24; const mm = m % 60; ret
 const WINERIES = venues.filter((v) => v.category === "winery");
 
 function windowFor(v, day, date) {
-  if (v.status && v.status !== "open") return null;
-  if (v.needsHours) return null; // unknown hours are never charted as open
-  const h = v.hours && v.hours[day];
-  if (!h || h.closed) return null;
-  return { open: toMin(h.open), close: toMin(h.close) };
+  const w = roomWindow(v,date);
+  return w?.callAhead ? null : w;
 }
 
 export default function GlanceLens() {

@@ -1,6 +1,9 @@
 "use client";
 import { useEffect } from "react";
+import { roomWindow, planningLeg, usableRoad } from "@/lib/field-time.mjs";
+import { addDays, nowInTraverseCity as michiganClock } from "@/lib/open-hours.mjs";
 import L from "leaflet";
+import { addShoreline } from "@/lib/shoreline";
 import "leaflet/dist/leaflet.css";
 import venuesData from "@/data/venues.json";
 import poisData from "@/data/pois.json";
@@ -31,6 +34,7 @@ const AREA_COUNT = (area) => WINERIES.filter((venue) => venue.area === area).len
 
 export default function Planner({
   preset = {},
+  onReady,
   embedded = false,
   title = "Traverse City Winery Map",
   description = `Map ${WINERY_COUNT} wineries across Old Mission and Leelanau, choose the stops you want, then route the day around real roads and posted hours.`,
@@ -56,7 +60,7 @@ export default function Planner({
 
     function miles(a,b){ const R=3958.8,r=Math.PI/180; const dLat=(b.lat-a.lat)*r,dLng=(b.lng-a.lng)*r,la1=a.lat*r,la2=b.lat*r;
       const h=Math.sin(dLat/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin(dLng/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
-    const legMin = (a,b) => Math.round(miles(a,b)*2.108);
+    const legMin = planningLeg;
     function toMin(s){ if(!s) return null; if(s==="24:00") return 1440; const [h,m]=s.split(":").map(Number); return h*60+m; }
     function pretty(min){ if(min>=1440) return "midnight"; let h=Math.floor(min/60),m=min%60,ap=h>=12?"PM":"AM",hh=h%12; if(hh===0)hh=12; return `${hh}:${String(m).padStart(2,"0")} ${ap}`; }
     function dayName(s){ return DAYS[new Date(s+"T12:00:00").getDay()]; }
@@ -72,9 +76,7 @@ export default function Planner({
     }
     function windowFor(v,day,date){
       if(!availableOnDate(v,date)) return null;
-      if(v.needsHours) return {open:660,close:1080,callAhead:true};
-      const h=v.hours[day]; if(!h||h.closed) return null;
-      return {open:toMin(h.open),close:toMin(h.close),callAhead:false};
+      return roomWindow(v,date);
     }
     const isOpen = (v,day,date) => windowFor(v,day,date)!==null;
     const coords = (id) => { const v=byId(id); return {lat:v.lat,lng:v.lng}; };
@@ -87,15 +89,11 @@ export default function Planner({
         : embedded
           ? "embedded_map"
           : "winery_map_home";
-    const nowD = new Date();
-    const p2 = (n)=>String(n).padStart(2,"0");
-    const hhmm = (m)=>`${p2(Math.floor(m/60))}:${p2(m%60)}`;
-    const localDate = (d)=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
-    const nowMin = nowD.getHours()*60+nowD.getMinutes();
-    const todayReal = localDate(nowD);
-    // Local date, not UTC (UTC flips to "tomorrow" at 8 PM Eastern). After 5 PM the useful day is tomorrow.
-    const today = nowMin>=17*60 ? localDate(new Date(nowD.getTime()+864e5)) : todayReal;
-    const defaultStart = (nowMin>=8*60 && nowMin<=16*60) ? hhmm(Math.max(ceil15(nowMin),10*60)) : "11:00";
+    const {iso:todayReal,minutes:nowMin} = michiganClock();
+    const today = nowMin>=17*60 ? addDays(todayReal,1) : todayReal;
+    const p2 = n=>String(n).padStart(2,"0");
+    const hhmm = m=>p2(Math.floor(m/60))+":"+p2(m%60);
+    const defaultStart = today===todayReal ? hhmm(Math.max(ceil15(nowMin),11*60)) : "11:00";
     const winePlanOptions = {
       validOrigins: Object.keys(ORIGINS),
       validIds: ALL.map((v)=>v.id),
@@ -437,7 +435,7 @@ export default function Planner({
       if(intent.now){
         state.date=todayReal;
         if(nowMin>=15*60 && nowMin<19*60) state.doneBy="20:00";
-        if(nowMin>=19*60){ state.date=localDate(new Date(nowD.getTime()+864e5)); state.start="11:00"; state.notice="Everything is closed this late, so this is tomorrow's plan."; }
+        if(nowMin>=19*60){ state.date=addDays(todayReal,1); state.start="11:00"; state.notice="Everything is closed this late, so this is tomorrow's plan."; }
         else state.start=hhmm(Math.max(ceil15(nowMin),10*60));
       }
       trackWineEvent("wine_intent_chosen",{ context:analyticsContext, intent:id });
@@ -506,10 +504,10 @@ export default function Planner({
     async function fetchRoute(orderedIds){
       const pts = [[originPt().lng,originPt().lat], ...orderedIds.map((id)=>{ const c=coords(id); return [c.lng,c.lat]; }), [originPt().lng,originPt().lat]];
       try{
-        const r = await fetch("/api/route",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({coordinates:pts}) });
+        const r = await fetch("/api/route",{ method:"POST", headers:{"Content-Type":"application/json"}, signal:AbortSignal.timeout(11000), body:JSON.stringify({coordinates:pts}) });
         if(!r.ok) return null;
         const j = await r.json();
-        return j && j.ok ? j : null;
+        return usableRoad(j,orderedIds.length) ? j : null;
       }catch(e){ return null; }
     }
 
@@ -521,7 +519,7 @@ export default function Planner({
       for(let i=0;i<order.length;i++){
         const id=order[i], v=byId(id);
         let drive;
-        if(legDur){ pending += Math.round(legDur[i]); drive = pending; }
+        if(legDur){ pending += Math.ceil(legDur[i])+6; drive = pending; }
         else { drive = legMin(prev, coords(id)); }
         const breakDue=!lunchDone && clock>=12*60+30 && fits.length;
         let arrive = clock + (breakDue?45:0) + drive;
@@ -537,9 +535,9 @@ export default function Planner({
         clock = depart; prev = coords(id); if(legDur) pending=0;
       }
       let returnLeg;
-      if(legDur){ returnLeg = fits.length ? (pending + Math.round(legDur[order.length])) : 0; }
+      if(legDur){ returnLeg = fits.length ? (pending + Math.ceil(legDur[order.length])) : 0; }
       else { returnLeg = fits.length ? legMin(prev, originPt()) : 0; }
-      const driveTotal = fits.reduce((s,x)=>s+x.drive,0)+(regionalLanding?returnLeg:0);
+      const driveTotal = fits.reduce((s,x)=>s+x.drive,0)+returnLeg;
       const tasteTotal = fits.filter((x)=>!x.isPoi).reduce((s,x)=>s+(x.depart-x.arrive),0);
       const sightTotal = fits.filter((x)=>x.isPoi).reduce((s,x)=>s+(x.depart-x.arrive),0);
       const endTime = fits.length ? fits[fits.length-1].depart : clock;
@@ -549,10 +547,10 @@ export default function Planner({
     async function buildDay(source="recalculated"){
       readBuildControls();
       const request = ++routeGeneration;
-      if(!state.selected.length){if(regionalLanding){routePending=false;pendingBuildSource=null;state.scheduled=null;state.mode="choose";renderPanel();drawMap();}return;}
+      if(!state.selected.length){routePending=false;pendingBuildSource=null;state.scheduled=null;state.mode="choose";renderPanel();drawMap();return;}
       const snapshot = JSON.stringify(currentWinePlan());
-      const ordered = twoOpt(state.selected);
-      if(regionalLanding){
+      const ordered = state.selected.length===2 ? [...state.selected] : twoOpt(state.selected);
+      {
         if(["manual","intent"].includes(source))pendingBuildSource=source;
         routePending=true;state.scheduled=null;state.mode="day";renderPanel();drawMap();
         // Coalesce rapid edits; never show a timed result for obsolete selections.
@@ -568,7 +566,7 @@ export default function Planner({
       }
       let scheduled = schedule(ordered, legDur);
       // A polyline through rejected stops is not the timed itinerary.
-      if(regionalLanding){
+      {
         const droppedConflicts=[...scheduled.conflicts], droppedOverflow=[...scheduled.overflow];
         let fitting=scheduled.fits.map(x=>x.id);
         // The original return leg may include a rejected stop. First recalculate the
@@ -631,14 +629,8 @@ export default function Planner({
         { attribution: osmAttribution, maxZoom: 19 });
       const minimal = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
         { attribution: osmAttribution, maxZoom: 19, className: "map-tiles-minimal" });
+      if(onReady)addShoreline(map,[roads,minimal],document.getElementById("tileWarning") || document.getElementById("leeTileStatus"));
       roads.addTo(map);
-      if(regionalLanding){
-        const status=document.getElementById("leeTileStatus");
-        roads.on("tileerror",()=>{if(status) status.hidden=false;});
-        roads.on("tileload",()=>{if(status) status.hidden=true;});
-        minimal.on("tileerror",()=>{if(status) status.hidden=false;});
-        minimal.on("tileload",()=>{if(status) status.hidden=true;});
-      }
       L.control.layers({ "Roads": roads, "Minimal": minimal }, null, { position:"topright" }).addTo(map);
       if(!regionalLanding){
       L.polyline([[45.0,-86.10],[45.0,-85.38]],{color:"#23241F",weight:1,opacity:0.28,dashArray:"2 6",interactive:false}).addTo(map);
@@ -658,14 +650,14 @@ export default function Planner({
       const inSel = state.selected.includes(v.id);
       const btn = `<button class="pop-add ${inSel?'on':''}" data-toggle="${v.id}">${inSel?"✓ In your day · remove":"Add to day"}</button>`;
       if(v.isPoi){
-        const hrs = extra || (v.needsHours?"":(w?(w.open===420?"Open daily":`Open, closes ${pretty(w.close)}`):"Closed today"));
+        const hrs = extra || (v.needsHours?"":(w?(w.open===420?"Open daily":`Open, closes ${pretty(w.close)}`):"Closed on selected date"));
         return `<div class="pop"><strong>${v.name}</strong>
           <span class="pop-sub"><span class="kindtag">${POI_KIND_LABEL[v.kind]}</span> ${v.town}</span>
           <span class="pop-line">About ${v.dwellMinutes} min${v.fee?` · ${v.fee}`:""}</span>
           ${hrs?`<span class="pop-hrs">${hrs}</span>`:""}
           <span class="pop-note">${v.note}</span>${btn}</div>`;
       }
-      const hrs = extra || (v.needsHours ? "Hours vary, call ahead" : (w?`Open today, closes ${pretty(w.close)}`:"Closed today"));
+      const hrs = extra || (w?.callAhead ? "Hours vary, call ahead" : (w?`Posted until ${pretty(w.close)}`:"Closed on selected date"));
       const tags = v.tags.slice(0,5).map((t)=>`<span class="ptag ${state.styles.has(t)?'match':''}">${prettyTag(t)}</span>`).join("");
       const trail = v.officialTrail ? `<span class="pop-trail">Current ${v.officialTrail.name} member</span>` : "";
       const guide = v.category==="winery" ? `<a class="pop-guide" href="/winery/${v.id}">Full winery guide</a>` : "";
@@ -852,7 +844,7 @@ export default function Planner({
           <span class="cand-note">${v.note}</span></span></div>`;
       }
       const day=dayName(state.date), w=windowFor(v,day,state.date);
-      const hrs = v.needsHours ? "call ahead" : `closes ${pretty(w.close)}`;
+      const hrs = !w ? "closed on this date" : w.callAhead ? "call ahead" : `closes ${pretty(w.close)}`;
       const trailTag = v.officialTrail ? '<span class="tag official">Official trail</span>' : "";
       const tags = v.tags.map((t)=>`<span class="tag ${state.styles.has(t)?'match':''}">${prettyTag(t)}</span>`).slice(0,4).join("");
       return `<div class="cand ${sel?'sel':''}" data-toggle="${v.id}" role="button" tabindex="0" aria-pressed="${sel}"><span class="box">${sel?"✓":""}</span>
@@ -906,7 +898,7 @@ export default function Planner({
     function renderDay(){
       const plan = document.getElementById("plan"), s = state.scheduled;
       let html = `<button id="backBtn" class="back">${regionalLanding?"Explore more places":"← Edit stops"}</button>` + planExtras();
-      if(regionalLanding&&routePending){plan.innerHTML=html+'<div class="lee-route-pending" role="status">Updating your day and checking posted hours…</div>';return;}
+      if(routePending){plan.innerHTML=html+'<div class="lee-route-pending" role="status">Updating your day and checking posted hours…</div>';return;}
       if(!s || !s.fits.length){
         html += `<div class="empty"><p class="warn">None of your stops fit on ${dayName(state.date)} from ${pretty(toMin(state.start))}.</p>`;
         if(s && s.conflicts.length) html += `<p>Closed when you'd arrive: ${s.conflicts.map((c)=>byId(c.id).name).join(", ")}.</p>`;
@@ -922,6 +914,8 @@ export default function Planner({
           <span class="dot-sep">·</span> ${fmtDur(s.tasteTotal+(s.lunch?45:0))} tasting & food
           <span class="dot-sep">·</span> ${fmtDur(s.driveTotal)} driving</div>
         <div class="sum-sub">Start ${pretty(toMin(state.start))} from ${state.origin} · back by about ${pretty(homeBy)}${nSights?` · ${nSights} stop${nSights>1?'s':''} on foot`:""}${s.routed?"":" · drive times estimated"}</div>
+        <div class="loop-actions"><a class="open-maps" href="${gmapsLoop(s)}" target="_blank" rel="noopener">Loop in Google Maps</a>
+        <a href="#map">See on map ↑</a></div>
       </div>`;
       const activeIntent = intentById(state.intent);
       if(regionalLanding && (activeIntent?.diversify || state.beverages.size>1)){
@@ -932,7 +926,7 @@ export default function Planner({
       html += responsibleNote(s, nDrinks, nSights);
       html += `<ol class="stops">`;
       s.fits.forEach((x,i)=>{ const v=byId(x.id);
-        if(s.lunch && s.lunch.beforeId===x.id) html += `<li class="lunch"><span>${regionalLanding?"Meal break · choose a restaurant":"Lunch / food stop"}</span><span class="lunch-time">around ${pretty(s.lunch.time)}</span></li>`;
+        if(s.lunch && s.lunch.beforeId===x.id) html += `<li class="lunch"><span>${regionalLanding?"Meal break · choose a restaurant":"Meal break · choose a restaurant"}</span><span class="lunch-time">around ${pretty(s.lunch.time)}</span></li>`;
         html += `<li class="leg">${x.drive} min drive</li>`;
         if(v.isPoi){
           html += `<li class="stop poi" data-row="${v.id}">
@@ -948,7 +942,7 @@ export default function Planner({
           const ordered = v.tags.slice().sort((a,b)=>(state.styles.has(b)?1:0)-(state.styles.has(a)?1:0));
           const tags = ordered.slice(0,3).map((t)=>`<span class="tag ${state.styles.has(t)?'match':''}">${prettyTag(t)}</span>`).join("");
           const badges = whyFor(v).map((b)=>`<span class="why">${b}</span>`).join("");
-          const isNow = state.date===todayReal && x.arrive<=nowMin+45 && nowMin>=toMin(v.hours?.[dayName(state.date)]?.open||"23:59") && nowMin<x.close;
+          const isNow = !x.callAhead && state.date===todayReal && nowMin>=windowFor(v,dayName(state.date),state.date).open && nowMin<x.close;
           html += `<li class="stop" data-row="${v.id}">
             <div class="stop-num" style="color:${accent(v)}">${i+1}</div>
             <div class="stop-body">
@@ -958,7 +952,7 @@ export default function Planner({
               ${badges?`<div class="stop-why">${badges}</div>`:""}
               <div class="stop-tags">${tags}</div>
               <div class="stop-note">${v.note}</div>
-              <div class="stop-hrs ${x.callAhead?'call':''}">${x.callAhead?"Hours vary, call ahead":`${isNow?"Open now, closes":"Open, closes"} ${pretty(x.close)}`}</div>
+              <div class="stop-hrs ${x.callAhead?'call':''}">${x.callAhead?"Hours vary, call ahead":`${isNow?"Within posted hours until":"Posted until"} ${pretty(x.close)}`}</div>
               <div class="stop-actions"><a class="act go" href="${v.directionsUrl}" target="_blank" rel="noopener">Navigate</a>
                 ${v.website?`<a class="act" href="${v.website}" target="_blank" rel="noopener">Website</a>`:""}
                 <button class="act danger" data-remove="${v.id}">Remove</button></div></div></li>`;
@@ -975,20 +969,15 @@ export default function Planner({
       if(s.conflicts.length) html += `<div class="dropped"><strong>Closed when you'd arrive:</strong> ${s.conflicts.map((c)=>`${byId(c.id).name} (${c.reason})`).join(", ")}.</div>`;
       if(s.overflow.length) html += `<div class="dropped"><strong>Past your ${pretty(toMin(state.doneBy))} finish:</strong> ${s.overflow.map((c)=>byId(c.id).name).join(", ")}. Extend your finish time or drop an earlier stop.</div>`;
       html += `<div class="plan-foot">
-        <a class="open-maps" href="${gmapsLoop(s)}" target="_blank" rel="noopener">Open whole loop in Google Maps</a>
         <button class="ghost" id="sharePlanBtn">Share exact plan</button>
         <button class="ghost" id="savePlanBtn">Save to My Wine Day</button>
         <button class="ghost" id="shareBtn">Copy summary</button></div>`;
       plan.innerHTML = html;
     }
     function responsibleNote(s, nDrinks, nSights){
-      const wt = s.fits.filter((x)=>!x.isPoi).reduce((a,x)=>{ const v=byId(x.id); return a+(v.category==="brewery"?1.3:(v.category==="distillery"?1.4:1.0)); },0);
-      if(regionalLanding) return `<div class="note ${state.dd?"calm":"soft"}">${state.dd?"Designated driver set.":"Arrange a sober driver before tasting."} ${s.lunch?"A meal break is reserved, but no kitchen or table is confirmed.":"No meal break is reserved; plan food separately."} Pace tastings and drink water.</div>`;
-      if(state.dd) return `<div class="note calm">Designated driver set. A midday food break is built in${nSights?" and you've got a stop on foot":""}. Enjoy the day.</div>`;
-      if(nDrinks>=4 || wt>=4) return `<div class="note">A full day. ${nSights?"Good call adding a stop on foot. ":""}A food stop is built in; keep water between stops and pace the pours. No driver yet? <a href="tel:${SHUTTLE.phone}">${SHUTTLE.name}</a> runs chauffeured tours.</div>`;
-      return `<div class="note soft">A food stop is built in. ${nSights?"Nice mix of tasting and time outside.":"Pace yourself with water between stops."}</div>`;
+      return `<div class="note ${state.dd?"calm":"soft"}">${state.dd?"Designated driver set.":"Arrange a sober driver before tasting."} ${s.lunch?"We set aside 45 minutes for a meal. Check kitchen hours before leaving.":"Plan food separately. This loop has no meal break."} Pace tastings and drink water.</div>`;
     }
-    function gmapsLoop(s){ const o=`${originPt().lat},${originPt().lng}`; const pts=s.fits.map((x)=>`${coords(x.id).lat},${coords(x.id).lng}`); const dest=regionalLanding?o:pts[pts.length-1]; const way=(regionalLanding?pts:pts.slice(0,-1)).map(encodeURIComponent).join("|");
+    function gmapsLoop(s){ const o=`${originPt().lat},${originPt().lng}`; const pts=s.fits.map((x)=>`${coords(x.id).lat},${coords(x.id).lng}`); const dest=o; const way=pts.map(encodeURIComponent).join("|");
       let u=`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}&destination=${encodeURIComponent(dest)}&travelmode=driving`; if(way) u+=`&waypoints=${way}`; return u; }
     function copyShare(){ const s=state.scheduled; if(!s) return; const lines=[`A day from ${state.origin}, ${dayName(state.date)}, start ${pretty(toMin(state.start))}`];
       s.fits.forEach((x,i)=>{ const v=byId(x.id); lines.push(`${i+1}. ${pretty(x.arrive)} ${v.name} (${v.isPoi?POI_KIND_LABEL[v.kind]:v.town})`); });
@@ -1027,7 +1016,7 @@ export default function Planner({
       document.getElementById("timeInput").value=state.start;
       document.getElementById("doneByInput").value=state.doneBy;
     }
-    function refreshChoose(){ if(state.intent && state.auto){ reflow(); return; } if(state.mode==="choose"){ renderPanel(); drawMap(); } else if(regionalLanding){ buildDay(); } else { drawMap(); } }
+    function refreshChoose(){ if(state.intent && state.auto){ reflow(); return; } if(state.mode==="choose"){ renderPanel(); drawMap(); } else { buildDay(); } }
     function wireEvents(){
       document.getElementById("bevChips").onclick=(e)=>{ const b=e.target.dataset.bev; if(!b) return;
         const turningOff = state.beverages.has(b);
@@ -1050,7 +1039,7 @@ export default function Planner({
       document.getElementById("dateInput").onchange=(e)=>{ state.date=e.target.value||state.date; refreshChoose(); };
       document.getElementById("timeInput").onchange=(e)=>{ state.start=e.target.value||state.start; if(state.intent && state.auto) reflow(); else if(state.mode==="day") buildDay(); };
       document.getElementById("doneByInput").onchange=(e)=>{ state.doneBy=e.target.value; if(state.mode==="day") buildDay(); };
-      document.getElementById("ddToggle").onchange=(e)=>{ if(regionalLanding){state.dd=e.target.checked;if(routePending){buildDay();return;}renderPanel();}else if(state.mode==="day") renderDay(); };
+      document.getElementById("ddToggle").onchange=(e)=>{ state.dd=e.target.checked;if(routePending){buildDay();return;}if(state.mode==="day")renderDay(); };
       document.getElementById("stopsInput").onchange=(e)=>{ state.suggestN=Math.min(6,Math.max(2,parseInt(e.target.value||"3",10))); if(state.mode==="choose") renderPanel(); };
       const clusterGroup=document.getElementById("leeClusters");
       if(clusterGroup) clusterGroup.onclick=(e)=>{const b=e.target.closest("[data-cluster]");if(!b)return;const id=b.dataset.cluster;if(id!=="all"&&!clusterById(id))return;
@@ -1113,6 +1102,51 @@ export default function Planner({
     }
 
     buildChips(); buildIntents(); syncControlsFromState(); wireEvents(); initMap(); renderPanel(); renderMyWineDay();
+    if(onReady){
+      const resize=new ResizeObserver(()=>map?.invalidateSize({pan:false}));
+      resize.observe(document.getElementById("map"));
+      map.once("unload",()=>resize.disconnect());
+      const suggested = L.layerGroup().addTo(map);
+      const clearPair = () => suggested.clearLayers();
+      map.on("click dragstart",clearPair);
+      const shell = document.getElementById("map").closest(".atlas");
+      const onEdit = e => {if(!e.target.closest("#ideas"))clearPair();};
+      shell.addEventListener("click",onEdit,true);
+      map.once("unload",()=>shell.removeEventListener("click",onEdit,true));
+      onReady({
+        custom({date,start,doneBy,origin}) {
+          if(state.selected.length || state.mode==="day")return;
+          Object.assign(state,{date,start,doneBy,origin});
+          clearPair();syncControlsFromState();renderPanel();drawMap();
+        },
+        highlight(ids) {
+          clearPair();
+          if(state.mode!=="choose" || state.selected.length)return;
+          for (const v of ids.map(byId).filter(Boolean)) {
+            L.circleMarker([v.lat,v.lng],{interactive:false,radius:14,weight:3,color:"#943248",fillColor:"#f5b356",fillOpacity:0.35}).addTo(suggested);
+          }
+        },
+        shared:Boolean(initialSharedPlan),
+        locatePair(ids,loop=false) {
+          const points=ids.map(byId).filter(Boolean).map(v=>[v.lat,v.lng]);
+          if(loop){
+            points.push([originPt().lat,originPt().lng]);
+            if(state.scheduled?.geometry)points.push(...state.scheduled.geometry);
+          }
+          if(points.length)map.fitBounds(points,{maxZoom:12,padding:[44,44],animate:false});
+        },
+        async take(plan,build) {
+          clearPair();
+          if(!applyWinePlan({...plan,dd:state.dd}))return;
+          syncControlsFromState();renderPanel();drawMap();
+          if(build)await buildDay("manual");
+          const scheduled=state.scheduled?.fits?.map(x=>x.id);
+          if(scheduled?.length)this.locatePair(scheduled,true);
+          else if(!build)this.locatePair(state.selected);
+          document.getElementById("plan").scrollTop=0;
+        },
+      });
+    }
     trackWineEvent("wine_map_loaded", {
       context: analyticsContext,
       area: state.area,
@@ -1167,7 +1201,7 @@ export default function Planner({
           {CLUSTERS.map(c=><button type="button" key={c.id} data-cluster={c.id} aria-pressed="false"><span>{c.name}</span><small>{clusterInventory(venuesData,c.id).total} stops</small></button>)}
         </div>
         <p id="leeClusterInfo" role="status">Choose a village to narrow the map and suggestions.</p>
-        <p id="leeTileStatus" role="status" hidden>Background map temporarily unavailable. Use the stop list to keep planning.</p>
+        <p id="leeTileStatus" role="status" hidden>Road map unavailable. Approximate shorelines shown. Use the stop list to keep planning.</p>
       </section>);
   const savedPanel = (<section id="myWineDayShell" className="my-wine-day-shell" hidden aria-label="My Wine Day">
         <div className="my-wine-day-bar">
@@ -1179,7 +1213,7 @@ export default function Planner({
       </section>);
   return (
     <>
-      {!isLeelanau && <header className={embedded ? "planner-head embedded" : "planner-head has-hero"}>
+      {!onReady && !isLeelanau && <header className={embedded ? "planner-head embedded" : "planner-head has-hero"}>
         {!embedded && (
           <>
             <img id="heroImg" className="hero-img" data-kind="oldMission" src={photoThumb(PHOTOS.oldMission)} alt={PHOTOS.oldMission.alt} decoding="async" fetchPriority="low" onError={(e) => { if (!e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = "1"; e.currentTarget.src = PHOTOS.oldMission.src; } }} />
@@ -1228,10 +1262,10 @@ export default function Planner({
           {savedPanel}
           {intentPanel}
           {controlsPanel}
-          <main id="main">
-        <div id="map" aria-label="Interactive tasting and sightseeing map"></div>
+          <div id="main">
+        {onReady?<div className="atlas-map"><div id="map" aria-label="Interactive tasting and sightseeing map"></div><p id="tileWarning" hidden role="status">Road map unavailable. Showing approximate shorelines. <a href="#plan">Use the stop list</a></p></div>:<div id="map" aria-label="Interactive tasting and sightseeing map"></div>}
         <aside id="plan"></aside>
-      </main>
+      </div>
         </>
       )}
     </>

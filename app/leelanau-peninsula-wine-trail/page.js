@@ -1,3 +1,4 @@
+import { Masthead } from "@/components/WineEdition";
 import Link from "next/link";
 import venues from "@/data/venues.json";
 import venuePageTruth from "@/data/venue-page-truth.json";
@@ -19,9 +20,11 @@ const towns = Array.from(new Set(list.map((v) => v.town))).sort((a, b) => rank(a
 const sparkling = list.filter((v) => (v.specialties || []).join(" ").toLowerCase().includes("sparkling"));
 
 export const metadata = {
-  title: "Leelanau Peninsula Wineries: Map, Wine Trail & Hours",
+  title: "Leelanau Peninsula Wine Trail Map | 30 Wineries by Town",
   description:
-    "Interactive Leelanau Peninsula winery map with " + N + " wineries grouped by town, real-road route planning, tasting-room hours, and sparkling-wine picks.",
+    "Map " + N + " Leelanau wineries by village. Compare two-stop trips from Suttons Bay to Lake Leelanau, check hours and see when you’ll get back.",
+  openGraph:{ title:"Leelanau Peninsula Wine Trail Map", url:"https://tcwine.chrisizworski.com/leelanau-peninsula-wine-trail", images:["/images/leelanau-vineyard.jpg"] },
+  twitter:{ card:"summary_large_image",images:["/images/leelanau-vineyard.jpg"] },
   alternates: { canonical: "/leelanau-peninsula-wine-trail" },
 };
 
@@ -37,19 +40,8 @@ const CRUMBS = {
 export default function Page() {
   return (
     <main className="tc-page leelanau-page">
-      <header className="lee-masthead">
-        <div className="lee-masthead-copy">
-          <p className="lee-eyebrow">Northern Michigan · Wine country</p>
-          <h1>Leelanau Peninsula Winery Map: {N} Wineries</h1>
-          <p className="leelanau-intro">Vineyard hills, orchard cider, harbor towns and the Lake Michigan shore. Choose a part of the peninsula, then build a day that fits.</p>
-          <p className="leelanau-map-guide"><strong>{allStops.length} tasting locations</strong> · Five village areas · Road routes and posted hours</p>
-        </div>
-        <figure className="lee-masthead-photo">
-          <img src={photoThumb(PHOTOS.leelanau,640)} alt={PHOTOS.leelanau.alt} width="640" height="300" decoding="async" />
-          <figcaption><a href={PHOTOS.leelanau.source}>Photo: {PHOTOS.leelanau.credit}</a> · <a href={PHOTOS.leelanau.licenseUrl}>{PHOTOS.leelanau.license}</a></figcaption>
-        </figure>
-      </header>
-      <PlannerMount
+      <Masthead edition="lee"><h1>Leelanau Peninsula Winery Map: {N} Wineries</h1></Masthead>
+      <PlannerMount edition="lee"
         embedded
         preset={{ area: "leelanau", beverages: ["wine"], origin: "Suttons Bay", analyticsContext: "leelanau_map" }}
         title="Build your Leelanau day"
