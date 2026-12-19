@@ -3,18 +3,19 @@ import venues from "@/data/venues.json";
 import PlannerMount from "@/components/PlannerMount";
 import RegionalPhoto from "@/components/RegionalPhoto";
 import AuthorNote from "@/components/AuthorNote";
+import { hasVisitorView, viewpointNotes } from "@/lib/wine-guide-answers.mjs";
 
 const wineries = venues
-  .filter((v) => v.category === "winery" && /bay|view|overlook|sunset/i.test(v.note || ""))
+  .filter(hasVisitorView)
   .sort((a, b) => (b.rating || 0) - (a.rating || 0) || a.name.localeCompare(b.name));
 
-const selected = wineries.slice(0, 5).map((v) => v.id);
+const selected = ["brys-estate", "chateau-chantal"];
 const BASE = "https://tcwine.chrisizworski.com";
 
 export const metadata = {
   title: "Traverse City Wineries With Views: Bay & Vineyard Map",
   description:
-    "Map Traverse City wineries known for Grand Traverse Bay, vineyard, hilltop, and sunset views, then route the stops into a realistic Old Mission or Leelanau wine day.",
+    "See vineyards from indoors at Blustone on Leelanau, or look across the vines to Grand Traverse Bay at Brys Estate and Chateau Chantal. Map a two-stop trip.",
   alternates: { canonical: "/best-traverse-city-wineries-with-views" },
 };
 
@@ -27,6 +28,7 @@ const GRAPH = {
     "@type": "ListItem",
     position: index + 1,
     name: v.name,
+    url: BASE + "/winery/" + v.id,
   })),
 };
 
@@ -35,13 +37,12 @@ export default function Page() {
     <main className="tc-page">
       <h1>Best Traverse City Wineries With Views</h1>
       <p className="search-lede">
-        These are the wineries whose venue notes specifically support a bay, hilltop, vineyard, overlook, or sunset-view claim.
-        The map starts with five strong view-forward stops selected so you can see whether they actually fit one day.
+        For vineyard views from indoors, head to <Link href="/winery/blustone">Blustone Vineyards</Link> on Leelanau. Nearby <Link href="/winery/chateau-fontaine">Chateau Fontaine</Link> overlooks its original vineyard. For vines with Grand Traverse Bay beyond them, pair <Link href="/winery/brys-estate">Brys Estate</Link> and <Link href="/winery/chateau-chantal">Chateau Chantal</Link> on Old Mission.
       </p>
       <section className="wine-search-arrival" aria-label="Wine view quick answer">
-        <h2>Which Traverse City wineries have the views?</h2>
-        <p>Choose <Link href="/old-mission-peninsula-wineries">Old Mission Peninsula</Link> for a compact Grand Traverse Bay-focused afternoon. Choose <Link href="/leelanau-peninsula-wine-trail">Leelanau</Link> when the vineyard setting, Lake Leelanau villages or a broader drive matter as much as the tasting. Bay views, hilltop views and vineyard views are different experiences.</p>
-        <p>The places below are included because their documented notes mention a distinctive setting—not because we personally photographed or reviewed every vista. Confirm outdoor seating and seasonal access directly with each winery.</p>
+        <h2>Which wineries have vineyard views near Traverse City?</h2>
+        <p><strong>On a rainy day</strong>, choose <a href="https://www.blustonevineyards.com/visit-us/">Blustone</a> for its floor-to-ceiling windows. For a second stop, <a href="https://www.chateaufontaine.com/visit-us">Chateau Fontaine</a> has wine by the glass and charcuterie. <a href="/leelanau-peninsula-wine-trail#stop=blustone">Plan a Leelanau day around Blustone</a>.</p>
+        <p><strong>On a clear day</strong>, check whether <a href="https://brysestate.com/upperdeck/">Brys Estate’s upper deck</a> is open. It’s seasonal and weather dependent. At <a href="https://www.chateauchantal.com/visit-us/">Chateau Chantal</a>, ask for the East Terrace. Confirm seating before making the drive for a particular view.</p>
         <nav className="wine-search-actions" aria-label="Scenic winery companion guides">
           <Link href="/traverse-city-wineries-with-food">Wine and a real meal</Link>
           <Link href="/leelanau-wine-weekend">Our real October beach-and-wine weekend</Link>
@@ -51,21 +52,20 @@ export default function Page() {
       <PlannerMount
         embedded
         preset={{ beverages: ["wine"], selected, origin: "Traverse City", analyticsContext: "wineries_views" }}
-        title="Map the view-forward wineries"
-        description="Five view-forward wineries are preselected. The planner will route them, check hours, and tell you if the day is too ambitious."
+        title="Map two vineyard and bay views on Old Mission"
+        description="Brys Estate and Chateau Chantal are selected. Choose a date to check the drive and posted hours. Outdoor seating depends on the winery."
       />
       <RegionalPhoto kind="oldMission" compact />
-      <h2>{wineries.length} wineries with a supported view note</h2>
+      <h2>{wineries.length} wineries with vineyard, bay or sunset views</h2>
       <ol>
         {wineries.map((v) => (
           <li key={v.id}>
-            <strong><Link href={"/winery/"+v.id}>{v.name}</Link></strong> ({v.town}). {v.note}
+            <strong><Link href={"/winery/"+v.id}>{v.name}</Link></strong> ({v.town}). {viewpointNotes[v.id] || v.note}
           </li>
         ))}
       </ol>
       <p>
-        Want the compact peninsula first? Use the <Link href="/old-mission-peninsula-wineries">Old Mission winery map</Link>.
-        {" For a larger harbor-town day, use the "}<Link href="/leelanau-peninsula-wine-trail">Leelanau winery map</Link>.
+        Looking for more stops? Compare the <Link href="/old-mission-peninsula-wineries">Old Mission winery map</Link> and the <Link href="/leelanau-peninsula-wine-trail">Leelanau winery map</Link>. On Leelanau, <Link href="/winery/rove-estate">Rove Estate</Link> and <Link href="/winery/brengman-family-wines">Brengman Family Wines</Link> are on the Grand Traverse Bay loop. Check with each tasting room about the view from your table.
       </p>
       <AuthorNote context="Traverse City winery-view planning" />
       <nav className="morelinks">

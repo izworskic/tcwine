@@ -186,3 +186,115 @@ body .wine-head .wine-cover h1{max-width:32ch}
 @media(min-width:901px){
   body .leelanau-page .wine-cover{padding-block:14px;min-height:185px}
 }
+
+/* The search and timing row stays in the same place as the trip changes. */
+body .atlas.planner-shell .trip-desk {padding:18px clamp(16px,2vw,30px) 16px; color:#21362e; min-width:0; background:#fffdf8}
+.trip-desk svg {display:block; flex:none}
+.atlas .trip-tools,.atlas .trip-themes,.atlas .pin-rail,.atlas .return-row,.atlas .room-tools>div,.atlas .room-result>div {display:flex; align-items:center;justify-content:space-between}
+.atlas .trip-desk button{display:inline-flex;align-items:center;justify-content:center;gap:7px;letter-spacing:normal;text-transform:none}
+.atlas .trip-tools{border:1px solid #bdbbac;background:#fff;border-radius:7px;overflow:hidden;box-shadow:0 2px 5px #4d402909}
+.atlas .trip-tools button{color:#26392e;font-size:14px;padding:3px 10px;min-height:46px;white-space:nowrap}
+.atlas .trip-tools button:focus-visible{outline-offset:-3px}
+.atlas .trip-tools button:hover{background:#f7f5ed}
+.atlas .trip-tools .room-search{justify-content:flex-start;flex:1 1 auto}
+.atlas .trip-tools .when{width:auto;min-width:0;padding-left:12px;justify-content:space-between;gap:6px;position:relative}
+.atlas .trip-tools .when:before{content:"";position:absolute;left:0;top:20%;height:60%;border-left:1px solid #c3c5b9}
+.atlas .trip-tools .when span{overflow:hidden;text-overflow:ellipsis}
+.atlas .trip-tools svg,.atlas .room-result svg{color:var(--wine)}
+.atlas .trip-tools .when svg:last-child,.atlas .view-pairs svg,.atlas .return-row svg{width:14px;height:14px}
+.atlas .trip-desk button[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.atlas .trip-desk .trip-themes,.atlas .pin-rail{margin:6px 0 13px;gap:2px;border-bottom:1px solid var(--line)}
+.atlas .trip-desk .trip-themes button,.atlas .pin-rail button{font:600 14px/1.1 system-ui;min-height:44px;gap:3px;color:#516355;letter-spacing:0;padding:2px 3px;white-space:nowrap}
+.atlas .trip-themes button[aria-pressed=true],.atlas .trip-themes .view-pairs,.atlas .pin-rail button{color:var(--wine)}
+.atlas .trip-themes button[aria-pressed=true]{box-shadow:inset 0 -3px var(--wine)}
+.atlas .trip-desk .trip-caption{font:700 11px/1.35 system-ui;text-transform:uppercase;letter-spacing:.1em;color:var(--wine);margin:0 0 8px}
+.atlas .trip-desk .wine-stop:before{background:#77253b;color:white;line-height:32px;padding:0}
+.atlas .trip-desk .wine-stop>div:first-of-type {min-width:0;overflow-wrap:anywhere}
+.atlas .trip-desk .wine-stop .visit-time{display:block;font-size:14px;line-height:1.4;text-align:right}
+.atlas .trip-desk .wine-stop .visit-time a {font:600 13px system-ui}
+.atlas .trip-desk .return-row{border-block:1px solid var(--line)}
+body .atlas .trip-desk .return-row .time-note{border:0;padding:0;margin:0;font-size:14px;font-weight:650}
+.atlas .trip-desk .return-row .story-toggle{display:inline-flex;gap:3px;min-height:44px;font-size:13px;white-space:nowrap}
+body .atlas .trip-desk .folio-actions{gap:8px;margin:14px 0 0}
+body .atlas .trip-desk .folio-actions button{font:600 15px/1.2 system-ui;min-height:46px;padding:7px 10px;flex:1.35;border-radius:6px;background:#76283d;color:white}
+body .atlas .trip-desk .folio-actions .own-trip{background:transparent;color:#642437;border:1px solid #b79b98;flex:1}
+body .atlas .trip-desk .folio-actions button:hover{background:#5d1c2f;color:white}
+.atlas .trip-desk .trip-reading,.atlas .trip-desk .anchor-choice,.atlas .trip-desk .confirm-trip{background:#f6f3e9;border:0;padding:10px 15px;margin-top:6px;color:#21362e;font:14px/1.5 system-ui}
+.atlas .trip-desk .trip-reading p,.atlas .trip-desk .confirm-trip p{font:inherit;color:inherit;margin:0 0 9px}
+.atlas .trip-desk .trip-reading .mobile-story{display:none}
+.atlas .trip-desk .trip-reading a,.atlas .trip-desk .anchor-choice a,.atlas .room-picker .room-result a{display:inline-block;font-weight:600;margin-right:10px;padding:5px 0;color:var(--wine)}
+.atlas .trip-desk .confirm-trip button{margin-right:16px;text-decoration:underline}
+.atlas .trip-desk .trip-hint{font:14px/1.4 system-ui;color:var(--bay);margin:6px 0}
+.atlas .trip-desk #timing{background:#f7f4ed;padding:10px 12px;gap:6px;margin:2px 0 0}
+.atlas .trip-desk #timing input,.atlas .trip-desk #timing select{appearance:none;background:white;border:1px solid #bcbfb4;line-height:1.2}
+.atlas .trip-desk .try-best{font-size:14px;text-decoration:underline;text-align:left}
+.atlas .trip-desk .room-picker {padding:0;margin:auto;position:fixed;inset:0;border:0;border-radius:13px;max-width:none;width:min(520px,calc(100% - 24px));max-height:90dvh;background:#fffdf8;color:var(--ink);box-shadow:0 15px 65px #10141254;overscroll-behavior:contain;font:15px/1.4 system-ui}
+.atlas .trip-desk .room-picker[open]{display:flex;flex-direction:column}
+.atlas .room-picker::backdrop{background:#11261ed1}
+body:has(.room-picker[open]){overflow:hidden}
+.atlas .room-tools{padding:8px 18px 10px;border-bottom:1px solid var(--line)}
+body .atlas .room-tools h2{font:normal 25px/1.1 Georgia,serif;margin:0;display:block;letter-spacing:-.03em}
+.atlas .trip-tools .room-tools button {min-width:44px;margin-right:-10px}
+.atlas .room-tools input[type=search]{display:block;font:16px system-ui;width:100%;border:1px solid #868f82;background:white;border-radius:6px;padding:10px 12px;margin:6px 0;color:var(--ink)}
+.atlas .room-tools label{display:flex;gap:7px;align-items:center;min-height:34px;letter-spacing:normal;text-transform:none;font:600 14px system-ui;color:var(--bay)}
+.atlas .room-tools label input{accent-color:var(--bay);width:18px;height:18px}
+.atlas .room-tools small,.atlas .room-tools span{font:13px system-ui;color:var(--ink-soft)}
+.atlas .room-results{overflow-y:auto;overscroll-behavior:contain;min-height:min(47dvh,380px);padding:0 18px}
+.atlas .room-result{border-bottom:1px solid var(--line);padding:4px 0}
+.atlas .trip-tools .room-result button{display:grid;text-align:left;grid-template-columns:1fr 22px;gap:3px;width:100%;padding:8px 0 2px;white-space:normal}
+.atlas .room-result button strong{font:600 18px/1.2 Georgia,serif}
+.atlas .room-result button span{font:13px/1.3 system-ui;color:#49594e}
+.atlas .room-result button .open-window{color:#135442;font-weight:650}
+.atlas .room-result button .check-window{color:#814515;font-weight:650}
+.atlas .room-result button svg{grid-column:2;grid-row:1/4;justify-self:end}
+.atlas .room-result>div{justify-content:flex-start;gap:14px;font-size:13px}
+.atlas .room-picker .room-result a{padding:8px 0 10px}
+.atlas .trip-desk .room-picker[open] button{cursor:pointer}
+.atlas .trip-desk .room-results>p{font-size:15px;color:var(--ink)}
+.atlas .trip-desk .room-results>p button{text-decoration:underline}
+.atlas .trip-pin{pointer-events:none!important;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#72233a;border:2px solid white;box-shadow:0 1px 4px #29132068;color:white;font:700 13px/1 system-ui;z-index:1900!important}
+.atlas .trip-pin:before{content:"";position:absolute;left:50%;top:50%;height:2px;width:18px;background:#72233a;transform-origin:left;transform:rotate(var(--bearing));z-index:-1}
+.atlas .trip-pin.left:before{left:100%;transform:rotate(30deg);top:75%;width:10px}
+.atlas .trip-pin.right:before{left:0;transform:rotate(150deg);top:75%;width:10px}
+@media(max-width:1110px){
+  .atlas .trip-tools button,.atlas .trip-desk .trip-themes button,.atlas .trip-desk .pin-rail button{font-size:13px;padding-inline:2px}
+  .atlas .trip-tools .room-search,.atlas .trip-tools .when{padding-inline:8px;gap:4px}
+  .atlas .trip-tools .when svg:first-child{display:none}
+}
+@media(max-width:900px){
+  body .atlas.planner-shell .trip-desk {display:block;padding:6px 14px 8px}
+  .atlas .trip-tools button,.atlas .trip-desk .trip-tools .when{min-height:38px;font-size:13px}
+  .atlas .trip-tools .room-search{padding:0 8px}
+  .atlas .trip-desk .trip-themes,.atlas .trip-desk .pin-rail{margin:0 0 2px}
+  .atlas .trip-desk .trip-themes button,.atlas .trip-desk .pin-rail button {min-height:36px}
+  .atlas .trip-desk .trip-caption,.atlas .trip-answer h2{display:none!important}
+  .atlas .trip-desk .trip-reading .mobile-story{display:block}
+  body .atlas .trip-desk .folio-stops{margin:0;padding:0;display:block}
+  body .atlas .trip-desk .wine-stop{padding:0;border:0;gap:8px;min-height:31px}
+  .atlas .trip-desk .wine-stop:before,.atlas .trip-desk .wine-stop+.wine-stop:before{content:counter(stop);display:block;font:600 12px/20px system-ui;width:20px;height:20px;background:#76283d;color:#fff;border-radius:50%;margin:0}
+  .atlas .trip-desk .wine-stop a{font:600 14px/1.18 system-ui;text-decoration-thickness:1px;padding:6px 0}
+  .atlas .trip-desk .wine-stop .visit-time{font:600 13px/1.2 system-ui;margin-left:auto;min-width:max-content}
+  .atlas .trip-desk .return-row{border-bottom:0;margin:2px 0 0}
+  .atlas .trip-desk .return-row .story-toggle{min-height:33px;font-size:13px}
+  body .atlas .trip-desk .return-row .time-note{font-size:13px}
+  body .atlas .trip-desk .folio-actions{margin:1px 0 0}
+  body .atlas .trip-desk .folio-actions button{min-height:42px;padding:5px 8px;font-size:14px;gap:5px}
+}
+@media(max-width:375px){.atlas .trip-desk .trip-themes button,.atlas .trip-tools button,.atlas .trip-desk .trip-tools .when,.atlas .trip-desk .pin-rail button{font-size:12px}.atlas .trip-desk .trip-themes button{padding:0}.atlas .trip-desk .wine-stop a{font-size:13px}}
+@media(min-width:680px) and (max-width:900px){
+  body .atlas.planner-shell .trip-desk{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:0 18px;padding:6px 18px}
+  .atlas .trip-desk .trip-tools,.atlas .trip-desk .trip-themes,.atlas .trip-desk .pin-rail{grid-column:1}
+  .atlas .trip-desk .trip-answer{grid-row:1/4;grid-column:2;align-self:center}
+  .atlas .trip-desk .trip-tools .when{grid-column:auto;grid-row:auto}
+  .atlas .trip-desk .folio-actions{grid-column:1;grid-row:3}
+  .atlas .trip-desk #pair-list,.atlas .trip-desk #timing,.atlas .trip-desk .trip-reading,.atlas .trip-desk .try-best,.atlas .trip-desk .anchor-choice,.atlas .trip-desk .confirm-trip{grid-column:1/-1;grid-row:auto}
+}
+.atlas .trip-desk .trip-themes .view-pairs{text-transform:none;letter-spacing:0}
+.atlas .trip-desk .anchor-choice{gap:3px 9px}
+.atlas .trip-desk .anchor-choice a{padding:7px 0}
+@media(max-width:679px){
+  body .leelanau-page .atlas.planner-shell .trip-desk{padding-block:3px 4px}
+  body .leelanau-page .atlas .trip-desk .trip-themes{margin-bottom:0}
+  body .leelanau-page .atlas .trip-desk .wine-stop{min-height:29px}
+  body .leelanau-page .atlas .trip-desk .return-row{margin-top:0}
+}

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { guidePairs, matchesGuide, hasVisitorView } from "../lib/wine-guide-answers.mjs";
 import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
@@ -79,7 +80,30 @@ assert.match(leelanau, /preset=\{\{ area: "leelanau", beverages: \["wine"\]/);
 assert.match(food, /alternates: \{ canonical: "\/traverse-city-wineries-with-food" \}/);
 assert.match(food, /category === "winery" && v\.food/);
 assert.match(views, /alternates: \{ canonical: "\/best-traverse-city-wineries-with-views" \}/);
-assert.match(views, /bay\|view\|overlook\|sunset/);
+assert.match(views, /filter\(hasVisitorView\)/);
+const inventory = JSON.parse(await read("../data/venues.json"));
+const byId = new Map(inventory.map(v => [v.id, v]));
+for (const id of ["blustone", "chateau-fontaine", "brys-estate", "chateau-chantal"]) {
+  assert.ok(hasVisitorView(byId.get(id)), id + " documented view");
+  assert.ok(views.includes('/winery/' + id), id + " guide linked");
+}
+assert.equal(hasVisitorView({category:"winery", note:"On the Grand Traverse Bay loop"}), false);
+assert.equal(hasVisitorView({category:"winery", note:"Bay-view room"}), true);
+assert.equal(hasVisitorView({category:"brewery", note:"Sunset views"}), false);
+for (const [intent, ids] of Object.entries(guidePairs)) {
+  const pair = ids.map(id => byId.get(id));
+  assert.equal(ids.length, 2);
+  assert.equal(new Set(ids).size, 2);
+  assert.equal(pair[0].area, pair[1].area, intent + " pair on one peninsula");
+  assert.ok(pair.every(v => v.category === "winery" && matchesGuide(v, intent)), intent + " pair matches guide");
+  assert.equal(matchesGuide({tags:[],varietals:[]}, intent), false);
+}
+assert.equal(matchesGuide({tags:["riesling"]}, "riesling"), false);
+assert.equal(matchesGuide({tags:["sparkling"]}, "sparkling"), true);
+assert.equal(matchesGuide({}, "first-trip"), true);
+assert.match(food, /wine pairing dinner near Traverse City/);
+assert.match(food, /pepenerotc\.com\/events/);
+assert.match(food, /chateauchantal\.com\/visit-us/);
 assert.match(compare, /alternates: \{ canonical: "\/old-mission-vs-leelanau-wineries" \}/);
 assert.match(compare, /Do not try to cover both peninsulas/);
 assert.match(fall, /Traverse City Fall Color Winery Map/);
@@ -140,7 +164,7 @@ assert.match(home,/Looking for a specific Traverse City winery route/);
 assert.match(oldMission,/How do you tour Old Mission Peninsula wineries/);
 assert.match(leelanau,/Where should you start the Leelanau Peninsula wine trail/);
 assert.match(food,/Can you eat lunch at a Traverse City winery/);
-assert.match(views,/Which Traverse City wineries have the views/);
+assert.match(views,/Which wineries have vineyard views near Traverse City/);
 assert.match(wineryLanding,/wine-winery-find-nearby/);
 assert.match(oneDay,/Traverse City Wine Tour Itineraries/);
 for(const page of [oldMission,leelanau,food,views])assert.match(page,/wine-search-actions/);
@@ -162,8 +186,10 @@ const foodDecisions=await read("../components/FoodDayDecision.js");
 assert.match(food,/Can you actually eat lunch at a Traverse City winery/);
 assert.match(food,/Does Bonobo Winery serve a full lunch/);
 assert.match(foodDecisions,/Check seating on operator booking page/);
-assert.match(home,/meal-first Old Mission decision engine/);
-assert.match(oldMission,/Old Mission food-and-wine decision engine/);
+for (const src of [home, oldMission]) {
+  assert.match(src, /href="\/traverse-city-wineries-with-food#food-v7-title">plan lunch on Old Mission<\/Link>/i);
+  assert.match(src, /kitchen.{0,60}hours/i);
+}
 assert.match(leelanau,/Old Mission only/);
 assert.doesNotMatch(home,/28 wineries with on-site food/);
 console.log("V8 cross-page meal-journey and query-first entry tests passed.");

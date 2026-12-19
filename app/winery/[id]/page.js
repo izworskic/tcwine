@@ -92,7 +92,9 @@ export function generateMetadata({params}){
   if(!v) return {};
   const t=TRUTH.get(v.id);
   const title=`${v.name}: Hours, Wine & Map | ${v.town}, Michigan`;
-  const description=(t?.signature||v.note).slice(0,155);
+  const description=v.id==="mawby"
+    ? "Plan a Michigan sparkling wine tasting at MAWBY near Suttons Bay. Check reservation guidance, map the drive and find a second stop on Leelanau."
+    : (t?.signature||v.note).slice(0,155);
   return {
     title,
     description,
@@ -129,7 +131,13 @@ export default function Page({params}){
 
       <h1>{v.name}</h1>
       <a className="day-anchor" href={(v.area==="leelanau"?"/leelanau-peninsula-wine-trail":v.area==="old-mission"?"/old-mission-peninsula-wineries":"/")+"#stop="+v.id}>Plan a day around {v.name} →</a>
-      <p className="search-lede">{t.signature||v.note}</p>
+      {v.id==="mawby" ? (
+        <section aria-label="Visiting MAWBY">
+          <p className="search-lede">MAWBY specializes in Michigan sparkling wine just south of Suttons Bay on the Leelanau Peninsula.</p>
+          <h2>Do I need a reservation at MAWBY?</h2>
+          <p>MAWBY tries to seat walk-ins and strongly encourages reservations. For more than six guests, contact the tasting room by email. <a href="https://mawby.wine/visit/">Check tasting options and reserve directly</a>. For another winery close by, try <Link href="/winery/black-star-farms-suttons-bay">Black Star Farms in Suttons Bay</Link>. For more bubbles, compare <Link href="/wine/sparkling">sparkling wine tasting rooms</Link>.</p>
+        </section>
+      ) : <p className="search-lede">{t.signature||v.note}</p>}
 
       <nav className="wine-winery-find-nearby" aria-label="Continue winery planning">
         <p><strong>Planning this stop?</strong> {v.name} is in {v.town} on {areaName(v)}. Compare <Link href={v.area==="old-mission"?"/old-mission-peninsula-wineries":"/leelanau-peninsula-wine-trail"}>nearby wineries by town and posted hours</Link> before committing to the drive.</p>
