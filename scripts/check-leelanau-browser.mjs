@@ -55,6 +55,17 @@ try{
    await ctx.close();
  }
  const {ctx,p}=await open(390,844,{offline:true});
+ // A native close notification can be queued until after the dialog reopens.
+ await p.locator(".room-search").focus();
+ await p.keyboard.press("Enter");
+ await p.locator(".room-picker[open]").waitFor();
+ await p.keyboard.press("Escape");
+ assert.ok(await p.locator(".room-search").evaluate(el=>el===document.activeElement),"search focus restored");
+ await p.keyboard.press("Enter");
+ await p.locator(".room-picker[open]").dispatchEvent("close");
+ await p.keyboard.type("MAWBY");
+ assert.equal(await p.locator(".room-result [data-room=mawby]").count(),1,"stale close cleared the new search");
+ await p.keyboard.press("Escape");
  const events=()=>p.evaluate(()=>Array.from(window.dataLayer||[],a=>Array.from(a)).filter(a=>a[0]==="event"&&String(a[1]).startsWith("wine_")));
  await p.waitForFunction(()=>Array.from(window.dataLayer||[],a=>Array.from(a)).some(a=>a[0]==="event"&&a[1]==="wine_landing_viewed"),{},{timeout:10000});
  await p.locator("#dateInput").fill("2026-12-12");

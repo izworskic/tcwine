@@ -80,9 +80,12 @@ function Finder({dialog,pool,date,day,select}){
   useEffect(()=>{if(box.current)box.current.scrollTop=0;},[query,posted]);
   return <>
     <button className="room-search" type="button" aria-haspopup="dialog" onClick={()=>{
-      setOpened(true);dialog.current.showModal();search.current.focus();
+      setQuery("");setPosted(false);setOpened(true);dialog.current.showModal();search.current.focus();
     }}><Icon name="search"/>Find a stop</button>
-    <dialog className="room-picker" ref={dialog} aria-labelledby="room-title" onClose={()=>{setOpened(false);setQuery("");setPosted(false);}}>
+    <dialog className="room-picker" ref={dialog} aria-labelledby="room-title" onClose={e=>{
+      // The close event can arrive after a quick Escape and reopen.
+      if(!e.currentTarget.open)setOpened(false);
+    }}>
       <div className="room-tools">
         <div><h2 id="room-title">Find a tasting room</h2>
           <button type="button" aria-label="Close search" onClick={()=>dialog.current.close()}><Icon name="close"/></button>
@@ -235,7 +238,7 @@ export function Afternoon({edition,api}){
         </div>}
     </div>
     <div id="why" hidden={!story||Boolean(error)} className="trip-reading">
-      {p.story&&<p>{p.story}</p>}
+      {p.story&&<p className="mobile-story">{p.story}</p>}
       {valid&&<p>{day} · Leave {time.origin} at {timeLabel(toMin(time.start))}. Return by {timeLabel(toMin(time.doneBy))}.{result.pause?" Includes a 45-minute break.":""} Drive times are estimates and include parking. Confirm tasting availability and arrange a sober ride.</p>}
       {valid&&stops.map(({v,open,close,callAhead})=><p key={v.id}><strong>{v.name}</strong><br/>{v.town} · {v.dwellMinutes} min · {callAhead?"Hours unconfirmed":timeLabel(open)+" – "+timeLabel(close)}
         <br/>{v.phone&&<a href={phoneOf(v)}>Call</a>} {v.website&&<a href={v.website} target="_blank" rel="noopener noreferrer">Website</a>} <a href={v.directionsUrl} target="_blank" rel="noopener noreferrer">Directions</a></p>)}

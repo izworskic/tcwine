@@ -221,7 +221,7 @@ body .atlas .trip-desk .folio-actions .own-trip{background:transparent;color:#64
 body .atlas .trip-desk .folio-actions button:hover{background:#5d1c2f;color:white}
 .atlas .trip-desk .trip-reading,.atlas .trip-desk .anchor-choice,.atlas .trip-desk .confirm-trip{background:#f6f3e9;border:0;padding:10px 15px;margin-top:6px;color:#21362e;font:14px/1.5 system-ui}
 .atlas .trip-desk .trip-reading p,.atlas .trip-desk .confirm-trip p{font:inherit;color:inherit;margin:0 0 9px}
-.atlas .trip-desk .trip-reading p:first-child{display:none}
+.atlas .trip-desk .trip-reading .mobile-story{display:none}
 .atlas .trip-desk .trip-reading a,.atlas .trip-desk .anchor-choice a,.atlas .room-picker .room-result a{display:inline-block;font-weight:600;margin-right:10px;padding:5px 0;color:var(--wine)}
 .atlas .trip-desk .confirm-trip button{margin-right:16px;text-decoration:underline}
 .atlas .trip-desk .trip-hint{font:14px/1.4 system-ui;color:var(--bay);margin:6px 0}
@@ -268,7 +268,7 @@ body .atlas .room-tools h2{font:normal 25px/1.1 Georgia,serif;margin:0;display:b
   .atlas .trip-desk .trip-themes,.atlas .trip-desk .pin-rail{margin:0 0 2px}
   .atlas .trip-desk .trip-themes button,.atlas .trip-desk .pin-rail button {min-height:36px}
   .atlas .trip-desk .trip-caption,.atlas .trip-answer h2{display:none!important}
-  .atlas .trip-desk .trip-reading p:first-child{display:block}
+  .atlas .trip-desk .trip-reading .mobile-story{display:block}
   body .atlas .trip-desk .folio-stops{margin:0;padding:0;display:block}
   body .atlas .trip-desk .wine-stop{padding:0;border:0;gap:8px;min-height:31px}
   .atlas .trip-desk .wine-stop:before,.atlas .trip-desk .wine-stop+.wine-stop:before{content:counter(stop);display:block;font:600 12px/20px system-ui;width:20px;height:20px;background:#76283d;color:#fff;border-radius:50%;margin:0}
