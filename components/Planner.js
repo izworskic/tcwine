@@ -910,7 +910,7 @@ export default function Planner({
       const nSights = s.fits.filter((x)=>x.isPoi).length;
       const nDrinks = s.fits.length - nSights;
       html += `<div class="summary">
-        <div class="sum-line"><span class="sum-big">${s.fits.length}</span> stops
+        <div class="sum-line"><span class="sum-big">${s.fits.length}</span> ${s.fits.length===1?"stop":"stops"}
           <span class="dot-sep">·</span> ${fmtDur(s.tasteTotal+(s.lunch?45:0))} tasting & food
           <span class="dot-sep">·</span> ${fmtDur(s.driveTotal)} driving</div>
         <div class="sum-sub">Start ${pretty(toMin(state.start))} from ${state.origin} · back by about ${pretty(homeBy)}${nSights?` · ${nSights} stop${nSights>1?'s':''} on foot`:""}${s.routed?"":" · drive times estimated"}</div>
@@ -1114,6 +1114,9 @@ export default function Planner({
       shell.addEventListener("click",onEdit,true);
       map.once("unload",()=>shell.removeEventListener("click",onEdit,true));
       onReady({
+        hasOtherStops(ids) {
+          return state.selected.length>0 && (ids.length!==state.selected.length || state.selected.some(id=>!ids.includes(id)));
+        },
         custom({date,start,doneBy,origin}) {
           if(state.selected.length || state.mode==="day")return;
           Object.assign(state,{date,start,doneBy,origin});
@@ -1122,9 +1125,15 @@ export default function Planner({
         highlight(ids) {
           clearPair();
           if(state.mode!=="choose" || state.selected.length)return;
-          for (const v of ids.map(byId).filter(Boolean)) {
-            L.circleMarker([v.lat,v.lng],{interactive:false,radius:14,weight:3,color:"#943248",fillColor:"#f5b356",fillOpacity:0.35}).addTo(suggested);
-          }
+          const stops=ids.map(byId).filter(Boolean);
+          // Put the badges on opposite sides when neighbors share a map pixel.
+          // Keep actual pins clickable and avoid drawing an unverified road.
+          stops.forEach((v,i)=>{
+            const left=stops.length===1 || (i===0 ? stops[0].lng<=stops[1].lng : stops[0].lng>stops[1].lng);
+            const icon=L.divIcon({className:"trip-pin "+(left?"left":"right"),html:String(i+1),
+              iconSize:[26,26],iconAnchor:[left?33:-7,25]});
+            L.marker([v.lat,v.lng],{icon,interactive:false,keyboard:false}).addTo(suggested);
+          });
         },
         shared:Boolean(initialSharedPlan),
         locatePair(ids,loop=false) {
