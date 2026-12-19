@@ -65,7 +65,9 @@ try{
  await p.locator(".room-picker[open]").dispatchEvent("close");
  await p.keyboard.type("MAWBY");
  assert.equal(await p.locator(".room-result [data-room=mawby]").count(),1,"stale close cleared the new search");
- await p.keyboard.press("Escape");
+ // Escape in a populated native search field can clear its text first.
+ await p.getByRole("button",{name:"Close search"}).click();
+ assert.equal(await p.locator(".room-picker[open]").count(),0);
  const events=()=>p.evaluate(()=>Array.from(window.dataLayer||[],a=>Array.from(a)).filter(a=>a[0]==="event"&&String(a[1]).startsWith("wine_")));
  await p.waitForFunction(()=>Array.from(window.dataLayer||[],a=>Array.from(a)).some(a=>a[0]==="event"&&a[1]==="wine_landing_viewed"),{},{timeout:10000});
  await p.locator("#dateInput").fill("2026-12-12");
