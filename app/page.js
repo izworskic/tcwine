@@ -55,6 +55,7 @@ export const metadata = {
     `Map ${W} Traverse City wineries. Compare two-stop afternoons on Old Mission and Leelanau, check tasting hours and plan the drive back to town.`,
   alternates: { canonical: "/" },
   openGraph: {
+    type: "website",
     title: `Traverse City Winery Map & Wine Tour Planner | ${W} Wineries`,
     description: `Interactive map of ${W} Traverse City-area wineries with real-road routing, tasting-room hours, and ready-made wine-tour loops.`,
     url: BASE,
@@ -63,7 +64,7 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    images:["/images/old-mission.jpg"],
+    images:[{url:"/images/old-mission.jpg",alt:"Old Mission Peninsula above Grand Traverse Bay"}],
     title: `Traverse City Winery Map & Wine Tour Planner | ${W} Wineries`,
     description: `Interactive map of ${W} Traverse City-area wineries with real-road routing, tasting-room hours, and ready-made wine-tour loops.`,
   },
@@ -80,6 +81,8 @@ function graph() {
   return {
     "@context": "https://schema.org",
     "@graph": [
+      { "@type": "WebPage", "@id": BASE + "/#webpage", url: BASE, mainEntity: { "@id": BASE + "/#app" },
+        primaryImageOfPage: { "@type": "ImageObject", url: new URL("/images/old-mission.jpg", BASE).href, width: 960, height: 720 } },
       { "@type": "WebSite", "@id": BASE + "/#site", name: "Traverse City Winery Map", url: BASE, publisher: { "@id": "https://chrisizworski.com/#person" } },
       {
         "@type": "WebApplication",
