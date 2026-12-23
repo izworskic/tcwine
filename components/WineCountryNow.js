@@ -38,7 +38,7 @@ export default function WineCountryNow({compact=false}){
         <div>
           <p className="wine-world-eyebrow">Wine Country Now</p>
           <h2 id="wine-now-title">What is actually happening in wine country?</h2>
-          <p>Only dated events with a named source make this board. Past events disappear automatically. Unpublished rumors stay in the watch list until an official source posts real details.</p>
+          <p>Only dated events with a named source make this board. When an event ends, its dates stay in the list below. Check the host’s site for the next announcement.</p>
         </div>
         <div className="wine-now-verified">Sources checked <strong>{WINE_EVENTS_UPDATED}</strong></div>
       </div>

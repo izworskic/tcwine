@@ -2,13 +2,13 @@ import Link from "next/link";
 import WineCountryNow from "@/components/WineCountryNow";
 import RegionalPhoto from "@/components/RegionalPhoto";
 import AuthorNote from "@/components/AuthorNote";
-import { wineEvents, WINE_EVENTS_UPDATED } from "@/lib/wine-events";
+import { formatEventDate, wineEvents, WINE_EVENTS_UPDATED } from "@/lib/wine-events";
 
 const BASE="https://tcwine.chrisizworski.com";
 
 export const metadata={
   title:"Traverse City Wine Events 2026: Leelanau & Old Mission Wine Country Now",
-  description:"Current and upcoming Traverse City wine-country events for Leelanau and Old Mission, source-verified and connected directly to wine-first route planning.",
+  description:"Check the Traverse City wine calendar, look up past Leelanau and Old Mission event dates and find the organizer before planning a tasting trip.",
   alternates:{canonical:"/wine-country-now"},
   openGraph:{
     title:"Traverse City Wine Country Now",
@@ -27,16 +27,8 @@ export default function Page(){
     itemListElement:wineEvents.map((e,index)=>({
       "@type":"ListItem",
       position:index+1,
-      item:{
-        "@type":"Event",
-        name:e.title,
-        startDate:e.start||(e.dates&&e.dates[0]),
-        endDate:e.end||undefined,
-        url:BASE+"/events/"+e.id,
-        eventStatus:"https://schema.org/EventScheduled",
-        eventAttendanceMode:"https://schema.org/OfflineEventAttendanceMode",
-        location:{"@type":"Place",name:e.area==="leelanau"?"Leelanau Peninsula wine country":e.area==="old-mission"?"Old Mission Peninsula wine country":"Traverse City wine country"}
-      }
+      name:e.title,
+      url:BASE+"/events/"+e.id
     }))
   };
 
@@ -50,12 +42,19 @@ export default function Page(){
       <RegionalPhoto kind="leelanau" compact />
       <WineCountryNow />
 
-      <h2>Why this is part of the planner</h2>
-      <p>
-        A wine event changes the best route. A month-long red-wine event should produce a red-wine itinerary, while an evening
-        workshop should change when the daytime route ends. Each event page therefore connects back to the same winery-fit and
-        route engine instead of becoming an isolated calendar listing.
-      </p>
+      <section aria-labelledby="event-directory">
+        <h2 id="event-directory">Published dates and past events</h2>
+        <p>Looking for a tasting you went to last fall? Each entry leads to the original dates and the organizer’s website. Check the latest calendar before planning a return trip.</p>
+        <ul>
+          {wineEvents.map(event=>(
+            <li key={event.id} style={{marginBottom:"0.9rem"}}>
+              <Link href={"/events/"+event.id}>{event.title}</Link>
+              <br />
+              <span>{formatEventDate(event)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
       <div className="intent-pills">
         <Link href="/wine/reds">Plan around red wine</Link>
         <Link href="/wine/serious-wine">Wine-first producers</Link>

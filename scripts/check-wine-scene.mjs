@@ -9,7 +9,11 @@ const journalLib=fs.readFileSync(new URL("../lib/wine-journal.js",import.meta.ur
 const journalCard=fs.readFileSync(new URL("../components/WineryJournalCard.js",import.meta.url),"utf8");
 const analytics=fs.readFileSync(new URL("../lib/wine-analytics.js",import.meta.url),"utf8");
 
+const calendar=fs.readFileSync(new URL("../app/wine-country-now/page.js",import.meta.url),"utf8");
 const errors=[];
+const directory=calendar.split('<section aria-labelledby="event-directory">')[1]?.split('</section>')[0] || "";
+if (!directory.includes('wineEvents.map(') || !directory.includes('href={"/events/"+event.id}') || !directory.includes('formatEventDate(event)')) errors.push("The full calendar must link every dated event in the server HTML");
+if (!eventPage.includes('/wine-country-now#event-directory')) errors.push("Event detail must return to the calendar archive");
 const ids=new Set();
 
 function validDate(value){

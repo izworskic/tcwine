@@ -75,6 +75,7 @@ export default function Page({params}){
       </nav>
       <h1>{e.title}</h1>
       <p className="search-lede">{e.summary}</p>
+      <p>These details apply to the published 2026 dates. For another visit, check the <a href={e.sourceUrl}>organizer’s calendar</a> or <Link href="/wine-country-now#event-directory">look up other events by date</Link>.</p>
 
       <div className="wine-event-facts">
         <div><strong>{formatEventDate(e,{all:true})}</strong><span>2026 dates</span></div>
@@ -111,7 +112,7 @@ export default function Page({params}){
         wine-style fit, palate fatigue, meal timing, and the drive between stops matter more than maximizing check-ins.
       </p>
       <div className="intent-pills">
-        <Link href="/wine-country-now">All current wine events</Link>
+        <Link href="/wine-country-now">Wine calendar and past events</Link>
         <Link href="/compare-wineries">Compare wineries</Link>
         <Link href="/my-wine-journal">My Wine Journal</Link>
         <Link href="/">Full winery map</Link>
