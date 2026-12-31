@@ -64,7 +64,7 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    images:[{url:"/images/old-mission.jpg",alt:"Old Mission Peninsula above Grand Traverse Bay"}],
+    images: [{url: "https://chrisizworski.com/assets/x-cards/traverse-city-winery-map-wine-tour-planner-121a6ffa-chris-izworski.jpg", width: 1200, height: 630, alt: "Old Mission Peninsula above Grand Traverse Bay. Photo by stanthejeep, CC BY-SA 2.5. Planner by Chris Izworski."}],
     title: `Traverse City Winery Map & Wine Tour Planner | ${W} Wineries | Chris Izworski`,
     description: `Interactive map of ${W} Traverse City-area wineries with real-road routing, tasting-room hours, and ready-made wine-tour loops. By Chris Izworski.`,
   },

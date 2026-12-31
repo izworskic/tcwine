@@ -37,7 +37,11 @@ export function generateMetadata({ params }) {
       url: BASE + "/venue/" + venue.id,
       type: "article",
     },
-    twitter: { card: "summary", title, description },
+    twitter: {
+      card: "summary_large_image",
+      images: [{ url: "https://tcwine.chrisizworski.com/opengraph-image", width: 1200, height: 630, alt: "Traverse City Winery Map and route planner for Old Mission and Leelanau, built by Chris Izworski." }],
+      title, description,
+    },
   };
 }
 

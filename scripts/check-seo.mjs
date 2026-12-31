@@ -144,7 +144,18 @@ assert.match(venues, /openGraph:/);
 assert.match(venues, /twitter:/);
 assert.match(venues, /card: "summary_large_image"/);
 assert.match(venues, /images: \[\{ url: SOCIAL_IMAGE, width: 1200, height: 630/);
-assert.match(venues, /images: \[SOCIAL_IMAGE\]/);
+assert.match(venues, /twitter:\s*\{[^}]*images: \[\{ url: SOCIAL_IMAGE, width: 1200, height: 630, alt: "[^"]*Chris Izworski\." \}\]/);
+assert.match(image, /built by Chris Izworski/);
+assert.match(layout, /twitter:[\s\S]*?\/opengraph-image"[^}]*Chris Izworski/);
+for (const [source, key, photographer] of [[leelanau,'leelanau','Iulus Ascanius'],[oldMission,'chantal','Chateau Chantal']]) {
+  const card = source.slice(source.indexOf('twitter:'), source.indexOf('alternates:'));
+  assert.ok(card.includes('/images/' + key + '-chris-izworski.jpg'));
+  assert.ok(card.includes('Photo by ' + photographer + '. Guide by Chris Izworski.'));
+  const bytes = await readFile(new URL('../public/images/' + key + '-chris-izworski.jpg',import.meta.url));
+  assert.equal(bytes.readUInt16BE(0), 0xffd8);
+  assert.ok(bytes.length < 5000000);
+}
+assert.match(home, /twitter:[\s\S]*?Photo by stanthejeep, CC BY-SA 2\.5\. Planner by Chris Izworski\./);
 assert.match(image, /width: 1200/);
 assert.match(image, /height: 630/);
 assert.match(image, /ImageResponse/);
