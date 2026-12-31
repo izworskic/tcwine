@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import WineDayComposer from "@/components/WineDayComposer";
@@ -15,13 +16,13 @@ export function generateMetadata({params}){
   const e=getWineEvent(params.id);
   if(!e) return {};
   const title=`${e.title}: 2026 Dates & Wine-Day Planner`;
-  const description=(e.summary||"").slice(0,158);
-  return {
+  const description=e.summary || title;
+  return pageCredit({
     title,
     description,
     alternates:{canonical:`/events/${e.id}`},
     openGraph:{title,description,url:`${BASE}/events/${e.id}`,type:"article"}
-  };
+  });
 }
 
 function eventGraph(e){

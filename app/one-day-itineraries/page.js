@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import Link from "next/link";
 import venues from "@/data/venues.json";
 
@@ -20,12 +21,12 @@ const LOOPS = [
   { name: "Bay views", intro: "Rooms whose own notes earn the view: bay water or an overlook from the tasting room.", stops: viewLoop },
 ];
 
-export const metadata = {
+export const metadata = pageCredit({
   title: "Traverse City Wine Tour Itinerary: 4 One-Day Routes",
   description:
     "Four ready-made tasting loops with real venues and honest pacing: Old Mission in order, Leelanau by harbor town, the in-town day, and the bay-view rooms.",
   alternates: { canonical: "/one-day-itineraries" },
-};
+});
 
 const CRUMBS = {
   "@context": "https://schema.org",

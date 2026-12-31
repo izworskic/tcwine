@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import Link from "next/link";
 import AuthorNote from "@/components/AuthorNote";
 import WineDataDeskExplorer from "@/components/WineDataDeskExplorer";
@@ -9,7 +10,7 @@ const data = getWineDataDesk();
 const topGrapes = data.grapes.slice(0, 8);
 const maxGrapeCount = Math.max(...topGrapes.map((item) => item.count), 1);
 
-export const metadata = {
+export const metadata = pageCredit({
   title: `Traverse City Wine Country Data: ${data.summary.wineries} Wineries, Grapes & Geography`,
   description: `Original Traverse City wine-country data covering ${data.summary.wineries} mapped winery/tasting-room locations, verified grape coverage, Old Mission vs. Leelanau geography, towns, food signals, and downloadable research data.`,
   alternates: { canonical: "/wine-country-data" },
@@ -19,7 +20,7 @@ export const metadata = {
     url: BASE + "/wine-country-data",
     type: "article",
   },
-};
+});
 
 function percent(value, total) {
   return Math.round((value / total) * 100);

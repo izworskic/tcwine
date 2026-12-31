@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import venues from "@/data/venues.json";
@@ -94,13 +95,13 @@ export function generateMetadata({params}){
   const title=`${v.name}: Hours, Wine & Map | ${v.town}, Michigan`;
   const description=v.id==="mawby"
     ? "Plan a Michigan sparkling wine tasting at MAWBY near Suttons Bay. Check reservation guidance, map the drive and find a second stop on Leelanau."
-    : (t?.signature||v.note).slice(0,155);
-  return {
+    : (t?.signature||v.note);
+  return pageCredit({
     title,
     description,
     alternates:{canonical:`/winery/${v.id}`},
     openGraph:{title,description,url:`${BASE}/winery/${v.id}`,type:"article"}
-  };
+  });
 }
 
 export default function Page({params}){

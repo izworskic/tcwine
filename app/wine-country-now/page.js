@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import Link from "next/link";
 import WineCountryNow from "@/components/WineCountryNow";
 import RegionalPhoto from "@/components/RegionalPhoto";
@@ -6,7 +7,7 @@ import { formatEventDate, wineEvents, WINE_EVENTS_UPDATED } from "@/lib/wine-eve
 
 const BASE="https://tcwine.chrisizworski.com";
 
-export const metadata={
+export const metadata=pageCredit({
   title:"Traverse City Wine Events 2026: Leelanau & Old Mission Wine Country Now",
   description:"Check the Traverse City wine calendar, look up past Leelanau and Old Mission event dates and find the organizer before planning a tasting trip.",
   alternates:{canonical:"/wine-country-now"},
@@ -16,7 +17,7 @@ export const metadata={
     url:BASE+"/wine-country-now",
     type:"website"
   }
-};
+});
 
 export default function Page(){
   const graph={

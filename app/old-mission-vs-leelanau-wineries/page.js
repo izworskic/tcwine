@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import Link from "next/link";
 import venues from "@/data/venues.json";
 import RegionalPhoto from "@/components/RegionalPhoto";
@@ -7,12 +8,12 @@ import DrivingReality from "@/components/DrivingReality";
 const oldMission = venues.filter((v) => v.area === "old-mission" && v.category === "winery");
 const leelanau = venues.filter((v) => v.area === "leelanau" && v.category === "winery");
 
-export const metadata = {
+export const metadata = pageCredit({
   title: "Old Mission vs Leelanau Wineries: Which Peninsula Should You Pick?",
   description:
     "Compare Old Mission and Leelanau wineries by count, driving shape, towns, scenery, and day-planning difficulty, with direct links into each interactive winery map.",
   alternates: { canonical: "/old-mission-vs-leelanau-wineries" },
-};
+});
 
 export default function Page() {
   return (

@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import { notFound } from "next/navigation";
 import PublisherMapMount from "@/components/PublisherMapMount";
 import venues from "@/data/venues.json";
@@ -11,10 +12,11 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }) {
   const winery = wineries.find((item) => item.id === params.id);
-  return {
+  return pageCredit({
     title: winery ? `Wineries Near ${winery.name} Map` : "Nearby Winery Map",
+    description: `See nearby tasting rooms${winery ? " around " + winery.name : ""} on this Traverse City wine map by Chris Izworski.`,
     robots: { index: false, follow: true },
-  };
+  });
 }
 
 export default function WineryEmbedPage({ params }) {

@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import Link from "next/link";
 import venues from "@/data/venues.json";
 import venuePageTruth from "@/data/venue-page-truth.json";
@@ -9,12 +10,12 @@ const nb = list.filter((v) => v.category === "brewery").length;
 const nd = list.filter((v) => v.category === "distillery").length;
 const nc = list.filter((v) => v.category === "cidery").length;
 
-export const metadata = {
+export const metadata = pageCredit({
   title: "Traverse City Breweries and Distilleries: The City Tasting Day",
   description:
     "The in-town tasting day for mixed groups: " + nb + " breweries, " + nd + " distilleries, and the city cideries, with what each pours, food on site, and verified hours.",
   alternates: { canonical: "/traverse-city-breweries-and-distilleries" },
-};
+});
 
 const CRUMBS = {
   "@context": "https://schema.org",

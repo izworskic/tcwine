@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import { Masthead } from "@/components/WineEdition";
 import Link from "next/link";
 import venues from "@/data/venues.json";
@@ -13,7 +14,7 @@ const extras = allStops.filter((v) => v.category !== "winery");
 const N = list.length;
 const OFFICIAL = list.filter((v) => v.officialTrail?.name === "Old Mission Peninsula Wine Trail").length;
 
-export const metadata = {
+export const metadata = pageCredit({
   title: "Old Mission Peninsula Wineries: Map, Hours & Wine Trail",
   description:
     "Interactive Old Mission Peninsula winery map with all " + N + " wineries, real-road route planning, tasting-room hours, food notes, and Grand Traverse Bay stops.",
@@ -23,7 +24,7 @@ export const metadata = {
     images: [{ url: "https://tcwine.chrisizworski.com/images/chantal-chris-izworski.jpg", width: 1200, height: 630, alt: "Chateau Chantal vineyard and tasting room overlooking Grand Traverse Bay on Old Mission Peninsula. Photo by Chateau Chantal. Guide by Chris Izworski." }],
   },
   alternates: { canonical: "/old-mission-peninsula-wineries" },
-};
+});
 
 const CRUMBS = {
   "@context": "https://schema.org",

@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import Link from "next/link";
 import PlannerMount from "@/components/PlannerMount";
 import AuthorNote from "@/components/AuthorNote";
@@ -104,12 +105,12 @@ export function generateStaticParams(){
 export function generateMetadata({params}){
   const cfg=SEO[params.intent];
   if(!cfg) return {};
-  return {
+  return pageCredit({
     title:cfg.title,
     description:cfg.description,
     alternates:{canonical:`/wine/${params.intent}`},
     openGraph:{title:cfg.title,description:cfg.description,url:`${BASE}/wine/${params.intent}`,type:"website"},
-  };
+  });
 }
 
 export default function Page({params}){

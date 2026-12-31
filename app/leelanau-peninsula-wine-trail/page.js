@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import { Masthead } from "@/components/WineEdition";
 import Link from "next/link";
 import venues from "@/data/venues.json";
@@ -19,7 +20,7 @@ const rank = (t) => { const i = TOWN_ORDER.indexOf(t); return i < 0 ? 99 : i; };
 const towns = Array.from(new Set(list.map((v) => v.town))).sort((a, b) => rank(a) - rank(b));
 const sparkling = list.filter((v) => (v.specialties || []).join(" ").toLowerCase().includes("sparkling"));
 
-export const metadata = {
+export const metadata = pageCredit({
   title: "Leelanau Peninsula Wine Trail Map | 30 Wineries by Town",
   description:
     "Map " + N + " Leelanau wineries by village. Compare two-stop trips from Suttons Bay to Lake Leelanau, check hours and see when you’ll get back.",
@@ -29,7 +30,7 @@ export const metadata = {
     images: [{ url: "https://tcwine.chrisizworski.com/images/leelanau-chris-izworski.jpg", width: 1200, height: 630, alt: "Green vineyard rows on the Leelanau Peninsula in northern Michigan. Photo by Iulus Ascanius. Guide by Chris Izworski." }],
   },
   alternates: { canonical: "/leelanau-peninsula-wine-trail" },
-};
+});
 
 const CRUMBS = {
   "@context": "https://schema.org",

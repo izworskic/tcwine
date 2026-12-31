@@ -1,9 +1,10 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import Link from "next/link";
 import WineryCompare from "@/components/WineryCompare";
 import AuthorNote from "@/components/AuthorNote";
 
 const BASE="https://tcwine.chrisizworski.com";
-export const metadata={
+export const metadata=pageCredit({
   title:"Compare Traverse City Wineries: Old Mission & Leelanau",
   description:"Compare Traverse City wineries side by side by wine styles, wine-day fit, setting, food, hours, and official trail membership before building your route.",
   alternates:{canonical:"/compare-wineries"},
@@ -13,7 +14,7 @@ export const metadata={
     url:BASE+"/compare-wineries",
     type:"website"
   }
-};
+});
 
 export default function Page(){
   return (

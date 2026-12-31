@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import Link from "next/link";
 import RegionalPhoto from "@/components/RegionalPhoto";
 import AuthorNote from "@/components/AuthorNote";
@@ -5,7 +6,7 @@ import AuthorNote from "@/components/AuthorNote";
 const BASE = "https://tcwine.chrisizworski.com";
 const URL = BASE + "/leelanau-wine-weekend";
 
-export const metadata = {
+export const metadata = pageCredit({
   title: "A Real Leelanau Wine Weekend: MAWBY, Good Harbor Beach & Lake Leelanau",
   description: "A firsthand early-October Leelanau wine weekend: Bonobo, sunset at Good Harbor Beach, Lake Leelanau as a home base, MAWBY, Laurentide and Amoritas. What we learned about pacing.",
   alternates: { canonical: "/leelanau-wine-weekend" },
@@ -21,7 +22,7 @@ export const metadata = {
     title: "A Real Leelanau Wine Weekend: MAWBY, Good Harbor Beach & Lake Leelanau",
     description: "A firsthand trip and a better way to plan an unhurried wine-country weekend.",
   },
-};
+});
 
 const article = {
   "@context": "https://schema.org",
