@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import Link from "next/link";
 import venues from "@/data/venues.json";
 import venuePageTruth from "@/data/venue-page-truth.json";
@@ -14,12 +15,12 @@ const N = list.length;
 const WALK_MI = 0.6;
 const walkable = list.filter((v) => v.mi <= WALK_MI);
 
-export const metadata = {
+export const metadata = pageCredit({
   title: "Suttons Bay Tasting Rooms: All " + N + " With Real Distances From the Village",
   description:
     "Every Suttons Bay tasting room with its straight-line distance from the village center, the " + walkable.length + " you can walk to, arriving by the Leelanau Trail, and verified hours.",
   alternates: { canonical: "/suttons-bay-tasting-rooms" },
-};
+});
 
 const CRUMBS = {
   "@context": "https://schema.org",

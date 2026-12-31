@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import Link from "next/link";
 import venues from "@/data/venues.json";
 import FoodDayDecision from "@/components/FoodDayDecision";
@@ -15,12 +16,12 @@ const reviewedIds = new Set(foodEvidence.locations.map((item) => item.venueId).f
 const awaitingReview = wineries.filter((item) => !reviewedIds.has(item.id));
 const BASE = "https://tcwine.chrisizworski.com";
 
-export const metadata = {
+export const metadata = pageCredit({
   title: "Traverse City Wineries With Food: Lunch Map & Planner",
   description:
     "Compare lunch at Brys Estate with small plates at Bonobo. Plan an Old Mission tasting around lunch or check dates for a wine pairing dinner near Traverse City.",
   alternates: { canonical: "/traverse-city-wineries-with-food" },
-};
+});
 
 const GRAPH = {
   "@context": "https://schema.org",

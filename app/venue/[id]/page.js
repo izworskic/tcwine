@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import venues from "@/data/venues.json";
@@ -27,7 +28,7 @@ export function generateMetadata({ params }) {
 
   const title = venue.name + " | " + facts.categoryLabel + " in " + venue.town + ", Michigan";
   const description = facts.summary + " Confirm current hours and visit details with the operator.";
-  return {
+  return pageCredit({
     title,
     description,
     alternates: { canonical: "/venue/" + venue.id },
@@ -42,7 +43,7 @@ export function generateMetadata({ params }) {
       images: [{ url: "https://tcwine.chrisizworski.com/opengraph-image", width: 1200, height: 630, alt: "Traverse City Winery Map and route planner for Old Mission and Leelanau, built by Chris Izworski." }],
       title, description,
     },
-  };
+  });
 }
 
 export default function VenuePage({ params }) {

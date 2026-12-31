@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import { notFound } from "next/navigation";
 import PublisherMapMount from "@/components/PublisherMapMount";
 import partners from "@/data/publisher-partners.json";
@@ -10,10 +11,11 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }) {
   const partner = partners.find((item) => item.slug === params.slug);
-  return {
+  return pageCredit({
     title: partner ? `Traverse City Winery Map from ${partner.shortName}` : "Partner Winery Map",
+    description: `Explore Traverse City wine country with Chris Izworski’s map${partner ? " for " + partner.shortName : ""}.`,
     robots: { index: false, follow: true },
-  };
+  });
 }
 
 export default function PartnerEmbedPage({ params }) {

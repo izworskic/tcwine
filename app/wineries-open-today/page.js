@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import venues from "@/data/venues.json";
 import seasonal from "@/data/seasonal-hours.json";
 import WineriesOpenToday from "@/components/WineriesOpenToday";
@@ -61,12 +62,12 @@ function scheduleFor(record, iso) {
   return [...(record.schedules || [])].reverse().find((s) => inRange(s.from, s.to, iso));
 }
 
-export const metadata = {
+export const metadata = pageCredit({
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: PATH },
   openGraph: { type: "website", title: TITLE, description: DESCRIPTION, url: BASE + PATH, siteName: "Traverse City Wine Country Planner" },
-};
+});
 
 const graph = {
   "@context": "https://schema.org",

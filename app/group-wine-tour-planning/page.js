@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import Link from "next/link";
 import venues from "@/data/venues.json";
 import shuttle from "@/data/shuttle.json";
@@ -12,12 +13,12 @@ const PHONE_FMT = "(" + digits.slice(0, 3) + ") " + digits.slice(3, 6) + "-" + d
 const dogs = venues.filter((v) => v.dogFriendly).map((v) => v.name).sort();
 const food = venues.filter((v) => v.food);
 
-export const metadata = {
+export const metadata = pageCredit({
   title: "Group and Bachelorette Wine Tour Planning for Traverse City",
   description:
     "The logistics that make a group tasting day work: the designated-driver question, shuttle options, honest pacing math, reservations, and the dog-friendly rooms.",
   alternates: { canonical: "/group-wine-tour-planning" },
-};
+});
 
 const CRUMBS = {
   "@context": "https://schema.org",

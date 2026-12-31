@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import venues from "@/data/venues.json";
 import VenueHours, { HOURS_VERIFIED } from "@/components/VenueHours";
 import { buildVenueItemList } from "@/lib/venue-schema";
@@ -12,7 +13,7 @@ const SOCIAL_IMAGE = `${BASE}/opengraph-image`;
 const TITLE = `Traverse City Tasting Room Hours: ${venues.length} Verified Venues`;
 const DESCRIPTION = `Current hours for ${venues.length} Traverse City tasting rooms across Leelanau and Old Mission: ${counts.winery} wineries, ${counts.brewery} breweries, ${counts.distillery} distilleries and ${counts.cidery} cideries.`;
 
-export const metadata = {
+export const metadata = pageCredit({
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/venues" },
@@ -30,7 +31,7 @@ export const metadata = {
     title: TITLE,
     description: DESCRIPTION,
   },
-};
+});
 
 export default function VenuesPage() {
   const itemList = buildVenueItemList(venues);

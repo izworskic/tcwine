@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import Link from "next/link";
 import venues from "@/data/venues.json";
 import wineTruth from "@/data/wine-truth.json";
@@ -9,11 +10,11 @@ const oldMission = wineries.filter((v) => v.area === "old-mission").length;
 const leelanau = wineries.filter((v) => v.area === "leelanau").length;
 const traverseCity = wineries.filter((v) => v.area === "traverse-city").length;
 
-export const metadata = {
+export const metadata = pageCredit({
   title: "Free Traverse City Winery Map Embed for Publishers",
   description: "Free embeddable Traverse City winery map and current machine-readable directory data for travel publishers, hotels, lodging sites, and trip planners.",
   robots: { index: false, follow: true },
-};
+});
 
 export default function ForPublishersPage() {
   return (

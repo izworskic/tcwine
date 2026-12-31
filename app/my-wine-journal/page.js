@@ -1,12 +1,13 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import Link from "next/link";
 import WineJournalDashboard from "@/components/WineJournalDashboard";
 import AuthorNote from "@/components/AuthorNote";
 
-export const metadata={
+export const metadata=pageCredit({
   title:"My Traverse City Wine Journal: Wineries, Notes & Favorites",
   description:"Keep an on-device Traverse City wine journal for Leelanau and Old Mission wineries: visited stops, wines to remember, favorites, and wineries you still want to taste.",
   alternates:{canonical:"/my-wine-journal"}
-};
+});
 
 export default function Page(){
   return (

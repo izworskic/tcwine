@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import Link from "next/link";
 import venues from "@/data/venues.json";
 import PlannerMount from "@/components/PlannerMount";
@@ -12,12 +13,12 @@ const wineries = venues
 const selected = ["brys-estate", "chateau-chantal"];
 const BASE = "https://tcwine.chrisizworski.com";
 
-export const metadata = {
+export const metadata = pageCredit({
   title: "Traverse City Wineries With Views: Bay & Vineyard Map",
   description:
     "See vineyards from indoors at Blustone on Leelanau, or look across the vines to Grand Traverse Bay at Brys Estate and Chateau Chantal. Map a two-stop trip.",
   alternates: { canonical: "/best-traverse-city-wineries-with-views" },
-};
+});
 
 const GRAPH = {
   "@context": "https://schema.org",

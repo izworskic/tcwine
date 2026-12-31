@@ -1,3 +1,4 @@
+import { pageCredit } from "@/lib/page-credit.mjs";
 import Link from "next/link";
 import venues from "@/data/venues.json";
 import PlannerMount from "@/components/PlannerMount";
@@ -11,12 +12,12 @@ const shorePicks = venues.filter((v) => ["Suttons Bay", "Omena", "Northport"].in
 const inlandPicks = venues.filter((v) => ["Lake Leelanau", "Cedar", "Maple City"].includes(v.town)).sort(byRating).slice(0, 3);
 const viewRooms = venues.filter((v) => /bay|view|overlook/i.test(v.note || ""));
 
-export const metadata = {
+export const metadata = pageCredit({
   title: "Traverse City Fall Color Winery Map: 3 Scenic Wine Routes",
   description:
     "Traverse City fall color winery map with Old Mission, M-22 Leelanau, and inland wine routes, plus view-forward wineries and a routed day planner.",
   alternates: { canonical: "/fall-color-wine-tour" },
-};
+});
 
 const CRUMBS = {
   "@context": "https://schema.org",
