@@ -38,9 +38,10 @@ export function generateMetadata({ params }) {
       type: "article",
     },
     twitter: {
-    card: "summary_large_image",
-    images: [{url: "https://chrisizworski.com/assets/x-cards/traverse-city-winery-map-wine-tour-planner-121a6ffa-chris-izworski.jpg", width: 1200, height: 630, alt: "Old Mission Peninsula above Grand Traverse Bay. Page by Chris Izworski."}],
-    title, description },
+      card: "summary_large_image",
+      images: [{ url: "https://tcwine.chrisizworski.com/opengraph-image", width: 1200, height: 630, alt: "Traverse City Winery Map and route planner for Old Mission and Leelanau, built by Chris Izworski." }],
+      title, description,
+    },
   };
 }
 

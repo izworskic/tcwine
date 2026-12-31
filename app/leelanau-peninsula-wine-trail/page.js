@@ -26,8 +26,8 @@ export const metadata = {
   openGraph:{ title:"Leelanau Peninsula Wine Trail Map", url:"https://tcwine.chrisizworski.com/leelanau-peninsula-wine-trail", images:["/images/leelanau-vineyard.jpg"] },
   twitter: {
     card: "summary_large_image",
-    images: [{url: "https://chrisizworski.com/assets/x-cards/traverse-city-winery-map-wine-tour-planner-121a6ffa-chris-izworski.jpg", width: 1200, height: 630, alt: "Old Mission Peninsula above Grand Traverse Bay. Page by Chris Izworski."}],
-    },
+    images: [{ url: "https://tcwine.chrisizworski.com/images/leelanau-chris-izworski.jpg", width: 1200, height: 630, alt: "Green vineyard rows on the Leelanau Peninsula in northern Michigan. Photo by Iulus Ascanius. Guide by Chris Izworski." }],
+  },
   alternates: { canonical: "/leelanau-peninsula-wine-trail" },
 };
 

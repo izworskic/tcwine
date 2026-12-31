@@ -20,8 +20,8 @@ export const metadata = {
   openGraph:{ title:"Old Mission Peninsula Winery Map", url:"https://tcwine.chrisizworski.com/old-mission-peninsula-wineries", images:["/images/chantal.jpg"] },
   twitter: {
     card: "summary_large_image",
-    images: [{url: "https://chrisizworski.com/assets/x-cards/traverse-city-winery-map-wine-tour-planner-121a6ffa-chris-izworski.jpg", width: 1200, height: 630, alt: "Old Mission Peninsula above Grand Traverse Bay. Page by Chris Izworski."}],
-    },
+    images: [{ url: "https://tcwine.chrisizworski.com/images/chantal-chris-izworski.jpg", width: 1200, height: 630, alt: "Chateau Chantal vineyard and tasting room overlooking Grand Traverse Bay on Old Mission Peninsula. Photo by Chateau Chantal. Guide by Chris Izworski." }],
+  },
   alternates: { canonical: "/old-mission-peninsula-wineries" },
 };
 

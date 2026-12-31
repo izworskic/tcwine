@@ -16,6 +16,10 @@ export const metadata = {
   title: `Traverse City Winery Map & Wine Tour Planner | ${WINERY_COUNT} Wineries`,
   description:
     `Interactive Traverse City winery map with ${WINERY_COUNT} wineries across Old Mission, Leelanau, and Traverse City. Pick stops, route real roads, and check the day against tasting-room hours.`,
+  twitter: {
+    card: "summary_large_image",
+    images: [{ url: "https://tcwine.chrisizworski.com/opengraph-image", width: 1200, height: 630, alt: "Traverse City Winery Map and route planner for Old Mission and Leelanau, built by Chris Izworski." }],
+  },
   authors: [{ name: "Chris Izworski", url: "https://chrisizworski.com/chris-izworski/" }],
   creator: "Chris Izworski",
   publisher: "Chris Izworski",
