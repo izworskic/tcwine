@@ -50,7 +50,8 @@ const FAQ = [
 ];
 
 export const metadata = {
-  title: `Traverse City Winery Map & Wine Tour Planner | ${W} Wineries`,
+  // The document title names its maker after the written title. Social titles below stay as written.
+  title: `Traverse City Winery Map & Wine Tour Planner | ${W} Wineries | Chris Izworski`,
   description:
     `Map ${W} Traverse City wineries. Compare two-stop afternoons on Old Mission and Leelanau, check tasting hours and plan the drive back to town.`,
   alternates: { canonical: "/" },
