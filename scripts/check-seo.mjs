@@ -44,9 +44,9 @@ const [
 ]);
 
 assert.match(home, /Traverse City Winery Map: \{W\} Wineries/);
-assert.match(home, /title: `Traverse City Winery Map & Wine Tour Planner \| \$\{W\} Wineries`/);
+assert.match(home, /title: `Traverse City Winery Map & Wine Tour Planner \| \$\{W\} Wineries \| Chris Izworski`/);
 assert.match(home, /export const metadata = \{\n(?:\s*\/\/[^\n]*\n)*\s*title: `Traverse City Winery Map & Wine Tour Planner \| \$\{W\} Wineries \| Chris Izworski`,/, "the home page document title names its maker");
-assert.equal((home.match(/title: `Traverse City Winery Map & Wine Tour Planner \| \$\{W\} Wineries`/g) || []).length, 2, "social titles stay as written");
+assert.equal((home.match(/title: `Traverse City Winery Map & Wine Tour Planner \| \$\{W\} Wineries \| Chris Izworski`/g) || []).length, 3, "the document and both preview titles credit the maker");
 assert.match(home, /"https:\/\/chrisizworski\.com\/#person"/);
 assert.match(home, /url: "https:\/\/chrisizworski\.com\/"/);
 assert.match(home, /Planning a separate wine day farther north/);

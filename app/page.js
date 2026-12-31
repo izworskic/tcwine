@@ -50,24 +50,23 @@ const FAQ = [
 ];
 
 export const metadata = {
-  // The document title names its maker after the written title. Social titles below stay as written.
   title: `Traverse City Winery Map & Wine Tour Planner | ${W} Wineries | Chris Izworski`,
   description:
-    `Map ${W} Traverse City wineries. Compare two-stop afternoons on Old Mission and Leelanau, check tasting hours and plan the drive back to town.`,
+    `Map ${W} Traverse City wineries. Compare Old Mission and Leelanau tasting hours and plan the drive back to town. By Chris Izworski.`,
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
-    title: `Traverse City Winery Map & Wine Tour Planner | ${W} Wineries`,
-    description: `Interactive map of ${W} Traverse City-area wineries with real-road routing, tasting-room hours, and ready-made wine-tour loops.`,
+    title: `Traverse City Winery Map & Wine Tour Planner | ${W} Wineries | Chris Izworski`,
+    description: `Interactive map of ${W} Traverse City-area wineries with real-road routing, tasting-room hours, and ready-made wine-tour loops. By Chris Izworski.`,
     url: BASE,
     images: [{url:"/images/old-mission.jpg",width:960,height:720,alt:"Old Mission Peninsula above Grand Traverse Bay"}],
-    siteName: "Traverse City Wine Country Planner",
+    siteName: "Traverse City Wine Country Planner | Chris Izworski",
   },
   twitter: {
     card: "summary_large_image",
     images:[{url:"/images/old-mission.jpg",alt:"Old Mission Peninsula above Grand Traverse Bay"}],
-    title: `Traverse City Winery Map & Wine Tour Planner | ${W} Wineries`,
-    description: `Interactive map of ${W} Traverse City-area wineries with real-road routing, tasting-room hours, and ready-made wine-tour loops.`,
+    title: `Traverse City Winery Map & Wine Tour Planner | ${W} Wineries | Chris Izworski`,
+    description: `Interactive map of ${W} Traverse City-area wineries with real-road routing, tasting-room hours, and ready-made wine-tour loops. By Chris Izworski.`,
   },
 };
 
