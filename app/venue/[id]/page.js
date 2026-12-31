@@ -37,7 +37,10 @@ export function generateMetadata({ params }) {
       url: BASE + "/venue/" + venue.id,
       type: "article",
     },
-    twitter: { card: "summary", title, description },
+    twitter: {
+    card: "summary_large_image",
+    images: [{url: "https://chrisizworski.com/assets/x-cards/traverse-city-winery-map-wine-tour-planner-121a6ffa-chris-izworski.jpg", width: 1200, height: 630, alt: "Old Mission Peninsula above Grand Traverse Bay. Page by Chris Izworski."}],
+    title, description },
   };
 }
 
